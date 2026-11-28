@@ -2,9 +2,11 @@
 
 # Matrix: Berechtigungen
 
-Diese Matrix ist die verbindliche Quelle für Pfad-, Rollen- und CRUD-Rechte, App-Bereichsfreigaben sowie ausdrücklich
-dokumentierte Rule-Ausnahmen. Globale Sicherheitsgrundsätze stehen in den [Projektregeln](../projekt-regeln.md), Rollen und
-Identitäten in den [Systemgrundlagen](../system-grundlagen.md). Das
+Diese Matrix bestimmt verbindlich, welche Zugriffe und CRUD-Aktionen für jede Auth-Rolle auf jedem Firestore-Datenpfad erlaubt
+oder verboten sind. Ein Zugriff ist nur erlaubt, wenn zusätzlich ein aktives Benutzerprofil und die erforderliche
+Datenzuordnung vorliegen; ausdrücklich dokumentierte Ausnahmen bleiben vorbehalten. Sie enthält außerdem
+App-Bereichsfreigaben. Globale Sicherheitsgrundsätze stehen in den [Projektregeln](../projekt-regeln.md), Rollen und Identitäten
+in den [Systemgrundlagen](../system-grundlagen.md). Das
 [Fachkonzept Dienst- und Schichtplanung](../fachkonzepte/dienst-und-schichtplanung.md) beschreibt die fachlichen Abläufe; der
 [Projektstand](../projekt-stand.md) dokumentiert ausschließlich deren aktuellen Umsetzungs-, Prüf- und Deploymentstand.
 
@@ -63,6 +65,10 @@ Bei jedem Datenzugriff gelten grundsätzlich diese vier Prüfungen:
 4. Die Collection-Matrix erlaubt der Benutzerrolle die konkrete CRUD-Aktion.
 
 Was nicht in der Collection-Matrix erlaubt ist, bleibt gesperrt.
+
+Fachmodule, technische Funktionsbereiche, Navigationsgruppen und Menüeinträge strukturieren Produkt und Oberfläche. Sie
+verleihen keine Datenrechte. Auch ein für eine Rolle freigegebenes Fachmodul erlaubt einen Firestore-Zugriff nur, wenn die vier
+Prüfungen dieser Grundregel erfüllt sind.
 
 #### Fachliche Validierung
 

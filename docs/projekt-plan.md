@@ -8,6 +8,51 @@ Pur-System ist eine Angular-Anwendung zur Darstellung und Bearbeitung von Organi
 Verwaltung von Benutzerzugängen. Es wird als vier getrennte Progressive Web Apps für Master, Office, Filiale und Mitarbeiter
 bereitgestellt.
 
+## Fachmodule
+
+Pur-System soll langfristig sechs fachliche Module abdecken. Fachmodule beschreiben den Geschäftszweck der Anwendung und sind
+von technischen App-Bereichen der Navigation getrennt.
+
+1. **Personalplanung:** Dienst- und Schichtpläne erstellen und veröffentlichen sowie Urlaub planen.
+2. **Zeiterfassung:** Mitarbeiter anmelden, tatsächliche Arbeitszeiten und Krankheitstage erfassen sowie Arbeitszeitkonten
+   und Auswertungen unterstützen.
+3. **Filialkasse:** Aufsicht und Wechselkasse einer Spielhalle.
+4. **Technikerkasse:** Erfassung der an Geräten kassierten Beträge.
+5. **Sozialkonzept:** digitale Erfassung und Dokumentation der Aufgaben aus dem Sozialkonzept.
+6. **OASIS-Spielersperre:** langfristige Unterstützung der Abläufe rund um Spielersperren. Datenschutz-, Rollen- und
+   Prozessanforderungen werden vor der Umsetzung verbindlich festgelegt.
+
+Abwesenheiten wie Urlaub und Krankheit werden gemeinsam genutzt: Die Personalplanung berücksichtigt bekannte Abwesenheiten
+bei der Planung; die Zeiterfassung berücksichtigt tatsächliche Abwesenheiten für Arbeitszeitkonten und Auswertungen. Die
+konkreten Antrags-, Genehmigungs- und Erfassungsrechte werden später festgelegt.
+
+### Begriffs- und Berechtigungshierarchie
+
+Die folgenden Ebenen werden fachlich und technisch getrennt verwendet:
+
+1. **Fachmodul:** oberste Produkt- und Berechtigungsebene, beispielsweise Personalplanung oder Zeiterfassung.
+2. **Funktionsbereich:** fachlich zusammengehörige Funktion innerhalb eines oder mehrerer Fachmodule, beispielsweise
+   Schichtplanung, Mitarbeiterverwaltung oder Filialeinstellungen.
+3. **Navigationsgruppe:** sichtbare Gruppierung von Funktionen in der App-Shell, beispielsweise Zeiterfassung, Mitarbeiter
+   oder Einstellungen.
+4. **Menüeintrag beziehungsweise App-Funktion:** konkrete erreichbare Funktion, beispielsweise Schichtplan,
+   Mitarbeiterliste oder Öffnungszeiten.
+
+Perspektivisch werden Fachmodule bei der Benutzeranlage rollenabhängig freigegeben. Aus den freigegebenen Fachmodulen und der
+Benutzerrolle ergeben sich die benötigten Funktionsbereiche, Navigationsgruppen und Menüeinträge. Master erhalten automatisch
+alle Fachmodule und Funktionen.
+
+Für Office- und Filialkonten schaltet das Fachmodul Personalplanung automatisch die Navigationsgruppen Dienstplan,
+Mitarbeiter und Einstellungen mit den benötigten Funktionen frei. Benötigen mehrere freigegebene Fachmodule dieselbe
+Navigationsgruppe, bleibt sie sichtbar, solange mindestens eines dieser Module freigegeben ist.
+
+Welche Fachmodule und Funktionen für die Rolle Mitarbeiter freigegeben werden können, ist noch festzulegen. Ebenso ist offen,
+ob einzelne Funktionen zusätzlich unabhängig von den Fachmodulen freigegeben werden sollen und ob die bisherige Auswahl
+`erlaubteBereiche` dadurch vollständig ersetzt wird.
+
+Ein Fachmodul, Funktionsbereich oder Menüeintrag verleiht selbst keine Datenrechte. Diese ergeben sich weiterhin ausschließlich
+aus aktivem Benutzerprofil, Auth-Rolle, Datenzuordnung, Firestore-Pfad und erlaubter CRUD-Aktion laut Berechtigungsmatrix.
+
 ## Zielrichtung
 
 - Fachliche App-Bereiche lesen Daten aus Firestore und schreiben ausschließlich ausdrücklich freigegebene Daten.
@@ -167,7 +212,8 @@ Die App-Shell stellt Toolbar, Sidebar, Versionsinformation, Netzwerkstatus und g
 Ausweichrouten werden zentral aus Rolle und `erlaubteBereiche` gebildet. Nicht navigierbare Gruppen und direkt routbare Pages
 bleiben technisch getrennt.
 
-Die langfristigen Hauptbereiche sind:
+Die folgenden technischen App-Bereiche strukturieren Navigation und Funktionsfreigaben. Sie entsprechen
+Funktionsbereichen oder Navigationsgruppen und sind nicht mit den fachlichen Modulen gleichzusetzen:
 
 1. **Dashboard:** rollenabhängiger Einstieg und späterer Überblick
 2. **Schichtplan:** veröffentlichte Ansicht, Planung und Schichtmodelle

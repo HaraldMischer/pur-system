@@ -106,8 +106,10 @@ unternehmer/{unternehmerId}/firma/{firmaId}/mitarbeiter/{mitarbeiterId}.benutzer
 Firebase Auth stellt die Identität fest. Das Benutzerprofil bestimmt anschließend Auth-Rolle, Aktivstatus, sichtbare
 App-Bereiche und Datenzugriffe. Beim Sitzungsstart werden nur die für diese Rolle und Zuordnung erforderlichen Daten geladen.
 
-`erlaubteBereiche` steuert die sichtbaren und erreichbaren App-Funktionen. Die tatsächlichen Datenrechte ergeben sich dagegen aus
-Auth-Rolle, `zugriffe`, fachlichem Kontext und den Firestore Rules.
+`erlaubteBereiche` steuert aktuell die sichtbaren und erreichbaren technischen Funktionsbereiche sowie die zugehörige
+Navigation. Die oberste Produkt- und Berechtigungsebene bilden davon getrennt die Fachmodule. Langfristig wird
+`erlaubteBereiche` begrifflich zu `erlaubteFunktionsbereiche` weiterentwickelt. Die tatsächlichen Datenrechte ergeben sich
+dagegen aus Auth-Rolle, `zugriffe`, fachlichem Kontext und den Firestore Rules.
 
 ## Sicherheitsgrundsätze
 

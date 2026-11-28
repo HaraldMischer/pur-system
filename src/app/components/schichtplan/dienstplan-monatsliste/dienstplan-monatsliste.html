@@ -7,7 +7,6 @@
     [style.--zeitachsenraster]="zeitachse().rasterAnzahl"
   >
     <section class="monatsliste__zeile">
-
       <header class="monatsliste__zeilenkopf monatsliste__zeilenkopf--uhrzeit">
         <span class="pur-text pur-text--label">Öffnungszeit</span>
       </header>
@@ -29,8 +28,8 @@
 
     @for (tag of tage(); track tag.kalendertag.datum) {
       <section class="monatsliste__zeile">
-
-        <header class="monatsliste__zeilenkopf monatsliste__zeilenkopf--tag"
+        <header
+          class="monatsliste__zeilenkopf monatsliste__zeilenkopf--tag"
           [class.monatsliste__zeilenkopf--sonntag]="tag.hervorhebung === 'sonntag'"
           [class.monatsliste__zeilenkopf--feiertag]="tag.hervorhebung === 'feiertag'"
           [class.monatsliste__zeilenkopf--sondertag]="tag.hervorhebung === 'sondertag'"
@@ -154,9 +153,7 @@
                   <span class="pur-text pur-text--label pur-text--ellipsis">
                     {{ getMitarbeiterAnzeigename(schicht.mitarbeiterId) }}
                   </span>
-                  <span
-                    class="pur-text pur-text--small pur-text--secondary pur-text--ellipsis"
-                  >
+                  <span class="pur-text pur-text--small pur-text--secondary pur-text--ellipsis">
                     Lohnzeit: {{ formatLohnzeit(schicht) }}
                   </span>
                   @if (darfSchreiben() && aktiveVersion()?.status === 'entwurf') {
@@ -182,7 +179,6 @@
             </div>
           }
         </div>
-
       </section>
     }
   </div>
