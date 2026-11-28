@@ -46,9 +46,11 @@ Für Office- und Filialkonten schaltet das Fachmodul Personalplanung automatisch
 Mitarbeiter und Einstellungen mit den benötigten Funktionen frei. Benötigen mehrere freigegebene Fachmodule dieselbe
 Navigationsgruppe, bleibt sie sichtbar, solange mindestens eines dieser Module freigegeben ist.
 
-Welche Fachmodule und Funktionen für die Rolle Mitarbeiter freigegeben werden können, ist noch festzulegen. Ebenso ist offen,
-ob einzelne Funktionen zusätzlich unabhängig von den Fachmodulen freigegeben werden sollen und ob die bisherige Auswahl
-`erlaubteBereiche` dadurch vollständig ersetzt wird.
+Mitarbeiter erhalten mit Personalplanung ausschließlich die Dienstplanansicht. Filialkonten können den Dienstplan vorerst
+nicht bearbeiten; dafür ist später ein betrieblicher Sitzungszustand mit der Rolle `dienstplaner` vorgesehen. Alle sechs
+Fachmodule sind ohne Zusatz auswählbar; noch nicht umgesetzte Module erzeugen keine leeren Navigationsgruppen.
+`erlaubteFachmodule` ersetzt die bisherige Profilauswahl `erlaubteBereiche`. Auch ein bestehendes Profil ohne Fachmodulfeld
+kann mit bewusst leerer Auswahl gespeichert werden.
 
 Ein Fachmodul, Funktionsbereich oder Menüeintrag verleiht selbst keine Datenrechte. Diese ergeben sich weiterhin ausschließlich
 aus aktivem Benutzerprofil, Auth-Rolle, Datenzuordnung, Firestore-Pfad und erlaubter CRUD-Aktion laut Berechtigungsmatrix.
@@ -132,9 +134,9 @@ Die vier Auth-Rollen besitzen folgende grundsätzliche Bedeutung:
 | `filiale`     | genau ein Unternehmer, eine Firma und eine Filiale                  |
 | `mitarbeiter` | genau ein Unternehmer, eine Firma und ein verknüpfter Mitarbeiter   |
 
-`erlaubteBereiche` steuert Navigation und erreichbare App-Funktionen. Datenrechte ergeben sich aus aktivem Profil, Auth-Rolle,
+`erlaubteFachmodule` steuert zusammen mit der Rolle Navigation und erreichbare App-Funktionen. Datenrechte ergeben sich aus aktivem Profil, Auth-Rolle,
 fachlicher Zuordnung, Pfad und CRUD-Aktion. Filialeinstellungen bilden die dokumentierte Ausnahme, bei der Office- und
-Filialkonten zusätzlich den Bereich `einstellungen` benötigen.
+Filialkonten zusätzlich das Fachmodul `personalplanung` benötigen.
 
 Die App speichert fachliche Zuordnungen und keine fertigen Firestore-Pfade. Firestore Rules prüfen ausschließlich die in der
 Berechtigungsmatrix beschriebenen Sicherheitsgrenzen. Fachliche Felder und Zustandswechsel bleiben im TypeScript-Code, sofern
@@ -209,7 +211,7 @@ Direkt routbare Pages, wiederverwendbare Components, App-Shell, Commons, Guards,
 technischen Verantwortung getrennt. Die verbindlichen Ablage- und Benennungsregeln stehen in [`AGENTS.md`](../AGENTS.md).
 
 Die App-Shell stellt Toolbar, Sidebar, Versionsinformation, Netzwerkstatus und globale Hinweise bereit. Navigation und
-Ausweichrouten werden zentral aus Rolle und `erlaubteBereiche` gebildet. Nicht navigierbare Gruppen und direkt routbare Pages
+Ausweichrouten werden zentral aus Rolle und `erlaubteFachmodule` gebildet. Nicht navigierbare Gruppen und direkt routbare Pages
 bleiben technisch getrennt.
 
 Die folgenden technischen App-Bereiche strukturieren Navigation und Funktionsfreigaben. Sie entsprechen

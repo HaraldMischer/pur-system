@@ -39,7 +39,7 @@ describe('BenutzerStore', () => {
       email: 'test@example.com',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard', 'schichtplan'],
+      erlaubteFachmodule: ['personalplanung'],
       zugriffe: { 'u-1': { 'firma-1': ['filiale-1', 'filiale-2'] } },
     };
     authServiceMock = {
@@ -180,7 +180,7 @@ describe('BenutzerStore', () => {
     store.setBenutzerProfil(profil);
 
     expect(store.darfBereichNutzen('dashboard')).toBe(true);
-    expect(store.darfBereichNutzen('mitarbeiter')).toBe(false);
+    expect(store.darfBereichNutzen('mitarbeiter')).toBe(true);
     expect(store.darfFirmaLesen('u-1', 'firma-1')).toBe(true);
     expect(store.darfFirmaLesen('u-1', 'firma-2')).toBe(false);
     expect(store.darfFilialeLesen('u-1', 'firma-1', 'filiale-1')).toBe(true);

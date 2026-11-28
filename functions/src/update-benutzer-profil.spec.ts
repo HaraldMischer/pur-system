@@ -19,6 +19,15 @@ function createDependencies() {
 }
 
 describe('handleUpdateBenutzerProfil', () => {
+  it('should reject invalid modules without updating the profile', async () => {
+    const dependencies = createDependencies();
+    await expect(handleUpdateBenutzerProfil({
+      auth: { uid: 'master-1' },
+      data: { uid: 'office-1', anzeigename: 'Office', aktiv: true, erlaubteFachmodule: ['ungueltig'] },
+    }, dependencies)).rejects.toMatchObject<Partial<HttpsError>>({ code: 'invalid-argument' });
+    expect(dependencies.updateBenutzerProfil).not.toHaveBeenCalled();
+  });
+
   it('should normalize and update editable profile data', async () => {
     const dependencies = createDependencies();
 
@@ -29,7 +38,7 @@ describe('handleUpdateBenutzerProfil', () => {
           uid: 'office-1',
           anzeigename: ' Office Neu ',
           aktiv: true,
-          erlaubteBereiche: ['mitarbeiter', 'einstellungen', 'system'],
+          erlaubteFachmodule: ['oasis', 'personalplanung', 'oasis'],
         },
       },
       dependencies,
@@ -38,13 +47,13 @@ describe('handleUpdateBenutzerProfil', () => {
     expect(dependencies.updateBenutzerProfil).toHaveBeenCalledWith('office-1', {
       anzeigename: 'Office Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard', 'mitarbeiter', 'einstellungen'],
+      erlaubteFachmodule: ['personalplanung', 'oasis'],
     });
   });
 
   it('should reject unauthenticated and non-master requests', async () => {
     const dependencies = createDependencies();
-    const data = { uid: 'office-1', anzeigename: 'Office', aktiv: true, erlaubteBereiche: [] };
+    const data = { uid: 'office-1', anzeigename: 'Office', aktiv: true, erlaubteFachmodule: [] };
 
     await expect(
       handleUpdateBenutzerProfil({ auth: null, data }, dependencies),
@@ -66,7 +75,7 @@ describe('handleUpdateBenutzerProfil', () => {
             uid: 'master-1',
             anzeigename: 'Master',
             aktiv: false,
-            erlaubteBereiche: [],
+            erlaubteFachmodule: [],
           },
         },
         dependencies,

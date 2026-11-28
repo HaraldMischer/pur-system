@@ -38,7 +38,7 @@ describe('BenutzerService', () => {
       email: 'test@example.com',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
     };
     firestoreDbServiceMock.loadDocument.mockResolvedValue({
@@ -56,6 +56,15 @@ describe('BenutzerService', () => {
     expect(result).toEqual(profil);
   });
 
+  it('unterscheidet ein fehlendes Fachmodulfeld von einer gespeicherten leeren Auswahl', async () => {
+    const daten = { email: 'test@example.com', anzeigename: 'Test', aktiv: true, userRole: 'office', zugriffe: {} };
+    const service = TestBed.inject(BenutzerService);
+    firestoreDbServiceMock.loadDocument.mockResolvedValue({ id: 'alt', daten });
+    expect(await service.getBenutzerProfil('alt')).not.toHaveProperty('erlaubteFachmodule');
+    firestoreDbServiceMock.loadDocument.mockResolvedValue({ id: 'neu', daten: { ...daten, erlaubteFachmodule: [] } });
+    expect(await service.getBenutzerProfil('neu')).toHaveProperty('erlaubteFachmodule', []);
+  });
+
   it('should normalize legacy array access without granting data access', async () => {
     firestoreDbServiceMock.loadDocument.mockResolvedValue({
       id: 'alt',
@@ -64,14 +73,14 @@ describe('BenutzerService', () => {
         anzeigename: 'Altprofil',
         aktiv: true,
         userRole: 'master',
-        erlaubteBereiche: ['dashboard'],
+        erlaubteFachmodule: [],
         zugriffe: [],
       },
     });
     const service = TestBed.inject(BenutzerService);
 
     await expect(service.getBenutzerProfil('alt')).resolves.toMatchObject({
-      erlaubteBereiche: ['dashboard', 'system'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
   });
@@ -84,14 +93,14 @@ describe('BenutzerService', () => {
         anzeigename: 'Test',
         aktiv: true,
         userRole: 'office',
-        erlaubteBereiche: ['system'],
+        erlaubteFachmodule: [],
         zugriffe: { u: { leer: [], falsch: 'b', gueltig: ['b'] } },
       },
     });
     const service = TestBed.inject(BenutzerService);
 
     await expect(service.getBenutzerProfil('test')).resolves.toMatchObject({
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { u: { gueltig: ['b'] } },
     });
   });
@@ -104,7 +113,7 @@ describe('BenutzerService', () => {
         anzeigename: 'Mia Mitarbeiter',
         aktiv: true,
         userRole: 'mitarbeiter',
-        erlaubteBereiche: ['dashboard'],
+        erlaubteFachmodule: [],
         zugriffe: { u: { f: [] } },
         firmaMitarbeiterId: 'm-1',
       },
@@ -142,7 +151,7 @@ describe('BenutzerService', () => {
         email: 'test@example.com',
         aktiv: false,
         userRole: 'office',
-        erlaubteBereiche: ['system'],
+        erlaubteFachmodule: [],
         zugriffe: [],
       },
     });
@@ -159,7 +168,7 @@ describe('BenutzerService', () => {
       1,
       expect.objectContaining({
         aktiv: false,
-        erlaubteBereiche: ['dashboard'],
+        erlaubteFachmodule: [],
         zugriffe: {},
       }),
     );
@@ -178,7 +187,7 @@ describe('BenutzerService', () => {
           anzeigename: 'Zulu',
           aktiv: true,
           userRole: 'office',
-          erlaubteBereiche: ['dashboard'],
+          erlaubteFachmodule: [],
           zugriffe: { u: { f: ['b'] } },
         },
       },
@@ -190,7 +199,7 @@ describe('BenutzerService', () => {
           anzeigename: 'Alpha',
           aktiv: true,
           userRole: 'filiale',
-          erlaubteBereiche: ['dashboard'],
+          erlaubteFachmodule: [],
           zugriffe: [],
         },
       },

@@ -95,8 +95,8 @@ service cloud.firestore {
       return isMaster()
         || (
           darfFilialeLesen(unternehmerId, firmaId, filialId)
-          && profil().erlaubteBereiche is list
-          && 'einstellungen' in profil().erlaubteBereiche
+          && profil().erlaubteFachmodule is list
+          && 'personalplanung' in profil().erlaubteFachmodule
         );
     }
 

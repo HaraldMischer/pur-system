@@ -64,14 +64,14 @@
       </div>
     </div>
 
-    <!-- Erlaubte Bereiche -->
-    <div class="pur-form__group" formGroupName="erlaubteBereiche">
-      <h2 class="pur-form__group-titel">Erlaubte Bereiche</h2>
+    <!-- Erlaubte Fachmodule -->
+    <div class="pur-form__group" formGroupName="erlaubteFachmodule">
+      <h2 class="pur-form__group-titel">Erlaubte Fachmodule</h2>
 
       <div class="pur-form__row">
-        @for (bereich of bereiche; track bereich.value) {
+        @for (bereich of fachmodule; track bereich.value) {
           <mat-checkbox
-            class="pur-form__item pur-form__item--checkbox"
+            class="pur-form__item pur-form__item--checkbox pur-flex__item--fixed-180"
             [formControlName]="bereich.value"
           >
             {{ bereich.label }}

@@ -23,7 +23,7 @@ describe('bereichGuard', () => {
       anzeigename: 'Test',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
     benutzerStoreMock = {
@@ -52,6 +52,17 @@ describe('bereichGuard', () => {
     expect(result).toBe(true);
   });
 
+  it('should allow an employee with personal planning to access the schedule', () => {
+    benutzerProfil.set({
+      email: 'test@example.com', anzeigename: 'Test', aktiv: true, userRole: 'mitarbeiter',
+      erlaubteFachmodule: ['personalplanung'], zugriffe: {},
+    });
+    const result = TestBed.runInInjectionContext(() =>
+      bereichGuard({ data: { bereich: 'schichtplan' } } as unknown as ActivatedRouteSnapshot, {} as never),
+    );
+    expect(result).toBe(true);
+  });
+
   it('should use the profile already loaded by the initialization', async () => {
     const result = await TestBed.runInInjectionContext(() =>
       bereichGuard(
@@ -70,7 +81,7 @@ describe('bereichGuard', () => {
       anzeigename: 'Test',
       aktiv: true,
       userRole: 'filiale',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
     routerMock.createUrlTree.mockReturnValue(dashboardUrlTree);
@@ -109,7 +120,7 @@ describe('bereichGuard', () => {
       anzeigename: 'Test',
       aktiv: false,
       userRole: 'office',
-      erlaubteBereiche: [],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
     routerMock.createUrlTree.mockReturnValue(loginUrlTree);

@@ -20,7 +20,7 @@ describe('mitarbeiterVerwaltungGuard', () => {
       anzeigename: 'Office',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+      erlaubteFachmodule: ['personalplanung'],
       zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
     };
     benutzerProfil = signal(profil);

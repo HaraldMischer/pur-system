@@ -18,7 +18,7 @@ describe('BenutzerBearbeitenDialog', () => {
     anzeigename: 'Office Benutzer',
     aktiv: true,
     userRole: 'office',
-    erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { u: { f: ['b'] } },
   };
   const aktualisiertesProfil = { ...profil, anzeigename: 'Office Neu' };
@@ -61,10 +61,13 @@ describe('BenutzerBearbeitenDialog', () => {
     expect(component.benutzerForm.getRawValue()).toEqual({
       anzeigename: 'Office Benutzer',
       aktiv: true,
-      erlaubteBereiche: {
-        schichtplan: false,
-        mitarbeiter: true,
-        einstellungen: false,
+      erlaubteFachmodule: {
+        personalplanung: true,
+        zeiterfassung: false,
+        filialkasse: false,
+        technikerkasse: false,
+        sozialkonzept: false,
+        oasis: false,
       },
     });
     expect(fixture.nativeElement.querySelector('input[name="anmeldename"]')).toBeNull();
@@ -99,6 +102,28 @@ describe('BenutzerBearbeitenDialog', () => {
     expect(closeMock).not.toHaveBeenCalled();
   });
 
+  it('speichert eine leere Auswahl, wenn das Fachmodulfeld noch fehlt', async () => {
+    TestBed.overrideProvider(MAT_DIALOG_DATA, {
+      useValue: { profil: { ...profil, erlaubteFachmodule: undefined } },
+    });
+    const component = TestBed.createComponent(BenutzerBearbeitenDialog).componentInstance;
+    expect(component.hatAenderungen()).toBe(true);
+    await component.onSubmit();
+    expect(updateBenutzerProfilMock).toHaveBeenCalledWith({
+      anzeigename: 'Office Benutzer', aktiv: true, erlaubteFachmodule: [],
+    });
+  });
+
+  it('speichert eine vorhandene unveränderte leere Auswahl nicht erneut', async () => {
+    TestBed.overrideProvider(MAT_DIALOG_DATA, {
+      useValue: { profil: { ...profil, erlaubteFachmodule: [] } },
+    });
+    const component = TestBed.createComponent(BenutzerBearbeitenDialog).componentInstance;
+    expect(component.hatAenderungen()).toBe(false);
+    await component.onSubmit();
+    expect(updateBenutzerProfilMock).not.toHaveBeenCalled();
+  });
+
   it('should save normalized profile data and close the dialog', async () => {
     const component = TestBed.createComponent(BenutzerBearbeitenDialog).componentInstance;
     component.benutzerForm.controls.anzeigename.setValue(' Office Neu ');
@@ -108,7 +133,7 @@ describe('BenutzerBearbeitenDialog', () => {
     expect(updateBenutzerProfilMock).toHaveBeenCalledWith({
       anzeigename: 'Office Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+      erlaubteFachmodule: ['personalplanung'],
     });
     expect(closeMock).toHaveBeenCalledWith(aktualisiertesProfil);
   });
@@ -134,7 +159,7 @@ describe('BenutzerBearbeitenDialog', () => {
           ...profil,
           uid: 'master-1',
           userRole: 'master',
-          erlaubteBereiche: ['dashboard', 'system'],
+          erlaubteFachmodule: [],
           zugriffe: {},
         },
       },
@@ -152,7 +177,7 @@ describe('BenutzerBearbeitenDialog', () => {
           ...profil,
           uid: 'mitarbeiter-1',
           userRole: 'mitarbeiter',
-          erlaubteBereiche: ['dashboard'],
+          erlaubteFachmodule: [],
           zugriffe: { u: { f: [] } },
           firmaMitarbeiterId: 'm-1',
         },
@@ -164,27 +189,29 @@ describe('BenutzerBearbeitenDialog', () => {
     const dialogTitel = fixture.nativeElement.querySelector('[mat-dialog-title]') as HTMLElement;
 
     expect(dialogTitel.textContent?.trim()).toBe('Mitarbeiter-Benutzer bearbeiten');
-    expect(component.benutzerForm.controls.erlaubteBereiche.getRawValue()).toEqual({
-      schichtplan: false,
-      mitarbeiter: false,
-      einstellungen: false,
+    expect(component.benutzerForm.controls.erlaubteFachmodule.getRawValue()).toEqual({
+      personalplanung: false,
+      zeiterfassung: false,
+      filialkasse: false,
+      technikerkasse: false,
+      sozialkonzept: false,
+      oasis: false,
     });
-    expect(component.benutzerForm.controls.erlaubteBereiche.controls.schichtplan.enabled).toBe(
+    expect(component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.enabled).toBe(
       true,
     );
     expect(fixture.nativeElement.querySelector('app-datenzugriff-selector')).toBeNull();
 
     component.benutzerForm.controls.anzeigename.setValue('Mitarbeiter Neu');
-    component.benutzerForm.controls.erlaubteBereiche.patchValue({
-      schichtplan: true,
-      mitarbeiter: true,
+    component.benutzerForm.controls.erlaubteFachmodule.patchValue({
+      personalplanung: true,
     });
     await component.onSubmit();
 
     expect(updateBenutzerProfilMock).toHaveBeenCalledWith({
       anzeigename: 'Mitarbeiter Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard', 'schichtplan'],
+      erlaubteFachmodule: ['personalplanung'],
     });
   });
 
@@ -195,7 +222,7 @@ describe('BenutzerBearbeitenDialog', () => {
           ...profil,
           uid: 'master-2',
           userRole: 'master',
-          erlaubteBereiche: ['dashboard', 'system'],
+          erlaubteFachmodule: [],
           zugriffe: {},
         },
       },
@@ -204,21 +231,21 @@ describe('BenutzerBearbeitenDialog', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
     const dialogTitel = fixture.nativeElement.querySelector('[mat-dialog-title]') as HTMLElement;
-    component.benutzerForm.controls.erlaubteBereiche.controls.mitarbeiter.setValue(true);
+    component.benutzerForm.controls.anzeigename.setValue('Master Neu');
 
     expect(dialogTitel.textContent?.trim()).toBe('Master-Benutzer bearbeiten');
     expect(
       Array.from(
         (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('mat-checkbox'),
       ).map((checkbox) => checkbox.textContent?.trim()),
-    ).toEqual(['Aktiv', 'Schichtplan', 'Mitarbeiter', 'Einstellungen']);
+    ).toEqual(['Aktiv', 'Personalplanung', 'Zeiterfassung', 'Filialkasse', 'Technikerkasse', 'Sozialkonzept', 'OASIS-Spielersperre']);
 
     await component.onSubmit();
 
     expect(updateBenutzerProfilMock).toHaveBeenCalledWith({
-      anzeigename: 'Office Benutzer',
+      anzeigename: 'Master Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard', 'mitarbeiter', 'system'],
+      erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
     });
   });
 });

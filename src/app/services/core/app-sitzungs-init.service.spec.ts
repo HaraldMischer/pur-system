@@ -40,7 +40,7 @@ describe('AppSitzungsInitService', () => {
       email: 'test-office@pur-system.invalid',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { 'u-1': { 'firma-1': ['filiale-1'] } },
     };
     benutzerId = signal(null);

@@ -17,7 +17,7 @@ describe('BenutzerLoeschenDialog', () => {
     anzeigename: 'Office Benutzer',
     aktiv: true,
     userRole: 'office',
-    erlaubteBereiche: ['dashboard'],
+    erlaubteFachmodule: [],
     zugriffe: { u: { f: ['b'] } },
   };
   const closeMock = vi.fn();

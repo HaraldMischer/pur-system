@@ -19,7 +19,7 @@ describe('dienstplanPlanungGuard', () => {
       anzeigename: 'Test',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['schichtplan'],
+      erlaubteFachmodule: ['personalplanung'],
       zugriffe: {},
     };
     benutzerProfil = signal(profil);

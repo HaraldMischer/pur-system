@@ -52,7 +52,7 @@ describe('DienstplanPlanungPage', () => {
     anzeigename: 'Office',
     aktiv: true,
     userRole: 'office',
-    erlaubteBereiche: ['dashboard', 'schichtplan'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'f-1': ['b-1', 'b-2'] } },
   });
   const loadDienstplanMonat = vi.fn().mockResolvedValue(undefined);

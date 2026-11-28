@@ -16,7 +16,7 @@ function createProfil(
     anzeigename: 'Test',
     aktiv: true,
     userRole,
-    erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
     ...overrides,
   };
@@ -42,17 +42,17 @@ describe('hatMitarbeiterVerwaltungszugriff', () => {
     expect(hatMitarbeiterVerwaltungszugriff(createProfil('mitarbeiter'))).toBe(false);
   });
 
-  it('should reject the app area for master when it is not assigned', () => {
+  it('should allow the app area for master regardless of assigned modules', () => {
     expect(
       darfMitarbeiterBereichNutzen(
-        createProfil('master', { erlaubteBereiche: ['dashboard'], zugriffe: {} }),
+        createProfil('master', { erlaubteFachmodule: [], zugriffe: {} }),
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('should keep data access independent from the assigned app area', () => {
     expect(
-      hatMitarbeiterVerwaltungszugriff(createProfil('office', { erlaubteBereiche: ['dashboard'] })),
+      hatMitarbeiterVerwaltungszugriff(createProfil('office', { erlaubteFachmodule: [] })),
     ).toBe(true);
   });
 

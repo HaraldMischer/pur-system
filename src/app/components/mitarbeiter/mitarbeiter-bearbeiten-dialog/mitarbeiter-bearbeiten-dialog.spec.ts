@@ -19,7 +19,7 @@ describe('MitarbeiterBearbeitenDialog', () => {
     anzeigename: 'Filiale',
     aktiv: true,
     userRole: 'filiale',
-    erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
   };
   const mitarbeiter: IMitarbeiterEintrag = {

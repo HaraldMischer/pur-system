@@ -18,7 +18,7 @@ describe('BenutzerDatenzuordnung', () => {
     anzeigename: 'Office',
     aktiv: true,
     userRole: 'office',
-    erlaubteBereiche: ['dashboard'],
+    erlaubteFachmodule: [],
     zugriffe: { u: { f: ['b'] } },
   };
   const unternehmer: readonly IUnternehmerAuswahl[] = [

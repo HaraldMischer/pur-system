@@ -73,7 +73,7 @@ describe('StrukturBearbeitenStore', () => {
       anzeigename: 'Office',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: {
         'unternehmer-1': {
           'firma-1': ['filiale-1'],
@@ -154,7 +154,7 @@ describe('StrukturBearbeitenStore', () => {
       anzeigename: 'Master',
       aktiv: true,
       userRole: 'master',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
     unternehmerServiceMock.loadUnternehmer.mockResolvedValue([
@@ -182,7 +182,7 @@ describe('StrukturBearbeitenStore', () => {
       anzeigename: 'Master',
       aktiv: true,
       userRole: 'master',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
     unternehmerServiceMock.loadUnternehmer.mockResolvedValue([

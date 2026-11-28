@@ -436,7 +436,7 @@ describe('AppDatenInitService', () => {
       anzeigename: userRole,
       aktiv: true,
       userRole,
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe,
       ...(firmaMitarbeiterId ? { firmaMitarbeiterId } : {}),
     };

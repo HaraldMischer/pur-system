@@ -38,7 +38,7 @@ describe('StammdatenStore', () => {
           anzeigename: 'Office',
           aktiv: true,
           userRole: 'office',
-          erlaubteBereiche: ['dashboard'],
+          erlaubteFachmodule: [],
           zugriffe: {},
         },
       ]),

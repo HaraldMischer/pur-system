@@ -17,7 +17,7 @@ describe('BenutzerVerwaltungService', () => {
     namensbestandteil: 'testbenutzer',
     anzeigename: 'Test Benutzer',
     userRole: 'office',
-    erlaubteBereiche: ['dashboard'],
+    erlaubteFachmodule: [],
     zugriffe: {},
     passwort: 'SicheresPasswort123!',
   };
@@ -154,7 +154,7 @@ describe('BenutzerVerwaltungService', () => {
     await service.updateBenutzerProfil('user-1', {
       anzeigename: 'Benutzer Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+      erlaubteFachmodule: ['personalplanung'],
     });
 
     expect(httpsCallableMock).toHaveBeenCalledWith(functionsMock, 'updateBenutzerProfil');
@@ -162,7 +162,7 @@ describe('BenutzerVerwaltungService', () => {
       uid: 'user-1',
       anzeigename: 'Benutzer Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+      erlaubteFachmodule: ['personalplanung'],
     });
   });
 

@@ -113,10 +113,8 @@ describe('BenutzerAnlage', () => {
     const component = TestBed.createComponent(BenutzerAnlage).componentInstance;
 
     expect(component.benutzerForm.contains('userRole')).toBe(true);
-    expect(Object.keys(component.benutzerForm.controls.erlaubteBereiche.controls)).toEqual([
-      'schichtplan',
-      'mitarbeiter',
-      'einstellungen',
+    expect(Object.keys(component.benutzerForm.controls.erlaubteFachmodule.controls)).toEqual([
+      'personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis',
     ]);
   });
 
@@ -128,16 +126,12 @@ describe('BenutzerAnlage', () => {
       anzeigename: '  Test Benutzer ',
       userRole: 'master',
       passwort: 'SicheresPasswort123!',
-      erlaubteBereiche: {
-        schichtplan: true,
-        mitarbeiter: false,
-      },
     });
     expect(component.getBenutzerAnlage()).toEqual({
       namensbestandteil: 'test.benutzer',
       anzeigename: 'Test Benutzer',
       userRole: 'master',
-      erlaubteBereiche: ['dashboard', 'schichtplan', 'system'],
+      erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
       zugriffe: {},
       passwort: 'SicheresPasswort123!',
     });
@@ -189,8 +183,8 @@ describe('BenutzerAnlage', () => {
       anzeigename: 'Test Mitarbeiter',
       userRole: 'mitarbeiter',
       passwort: 'SicheresPasswort123!',
-      erlaubteBereiche: {
-        schichtplan: true,
+      erlaubteFachmodule: {
+        personalplanung: true,
       },
     });
     await render();
@@ -207,7 +201,7 @@ describe('BenutzerAnlage', () => {
     component.handleMitarbeiterChange('m-1');
 
     expect(component.rollen).toContainEqual({ value: 'mitarbeiter', label: 'Mitarbeiter' });
-    expect(component.benutzerForm.controls.erlaubteBereiche.controls.schichtplan.enabled).toBe(
+    expect(component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.enabled).toBe(
       true,
     );
     expect(datenAuswahl.filialenSichtbar()).toBe(false);
@@ -223,7 +217,7 @@ describe('BenutzerAnlage', () => {
       namensbestandteil: 'test.mitarbeiter',
       anzeigename: 'Test Mitarbeiter',
       userRole: 'mitarbeiter',
-      erlaubteBereiche: ['dashboard', 'schichtplan'],
+      erlaubteFachmodule: ['personalplanung'],
       zugriffe: { u: { f: [] } },
       firmaMitarbeiterId: 'm-1',
       passwort: 'SicheresPasswort123!',
@@ -262,21 +256,17 @@ describe('BenutzerAnlage', () => {
   it('should preserve selected areas when changing roles', () => {
     const component = TestBed.createComponent(BenutzerAnlage).componentInstance;
 
-    component.benutzerForm.controls.erlaubteBereiche.patchValue({
-      schichtplan: true,
+    component.benutzerForm.controls.erlaubteFachmodule.patchValue({
+      personalplanung: true,
     });
     component.benutzerForm.controls.userRole.setValue('mitarbeiter');
     component.benutzerForm.controls.userRole.setValue('office');
 
-    expect(component.benutzerForm.controls.erlaubteBereiche.getRawValue()).toEqual({
-      schichtplan: true,
-      mitarbeiter: false,
-      einstellungen: false,
-    });
-    expect(component.benutzerForm.controls.erlaubteBereiche.controls.schichtplan.enabled).toBe(
+    expect(component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.value).toBe(false);
+    expect(component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.enabled).toBe(
       true,
     );
-    expect(component.benutzerForm.controls.erlaubteBereiche.controls.mitarbeiter.enabled).toBe(
+    expect(component.benutzerForm.controls.erlaubteFachmodule.controls.zeiterfassung.enabled).toBe(
       true,
     );
   });
@@ -291,12 +281,12 @@ describe('BenutzerAnlage', () => {
     });
     fixture.detectChanges();
 
-    expect(component.getBenutzerAnlage()?.erlaubteBereiche).toEqual(['dashboard', 'system']);
+    expect(component.getBenutzerAnlage()?.erlaubteFachmodule).toEqual(['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis']);
     expect(
       Array.from(
         (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('mat-checkbox'),
       ).map((checkbox) => checkbox.textContent?.trim()),
-    ).toEqual(['Schichtplan', 'Mitarbeiter', 'Einstellungen']);
+    ).toEqual(['Personalplanung', 'Zeiterfassung', 'Filialkasse', 'Technikerkasse', 'Sozialkonzept', 'OASIS-Spielersperre']);
   });
 
   it.each(['', 'short'])(
@@ -347,7 +337,7 @@ describe('BenutzerAnlage', () => {
       anzeigename: 'Test',
       userRole: 'master',
       passwort: 'SicheresPasswort123!',
-      erlaubteBereiche: ['dashboard', 'system'],
+      erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
       zugriffe: {},
     });
     expect(component.benutzerForm.controls.passwort.value).toBe('');
@@ -388,9 +378,8 @@ describe('BenutzerAnlage', () => {
       anzeigename: 'Test Benutzer',
       userRole: 'mitarbeiter',
       passwort: 'SicheresPasswort123!',
-      erlaubteBereiche: {
-        schichtplan: false,
-        mitarbeiter: false,
+      erlaubteFachmodule: {
+        personalplanung: false,
       },
     });
     await render();
@@ -403,7 +392,7 @@ describe('BenutzerAnlage', () => {
     component.benutzerForm.controls.firmaMitarbeiterId.setValue('m-1');
     component.handleMitarbeiterChange('m-1');
 
-    expect(component.getBenutzerAnlage()?.erlaubteBereiche).toEqual(['dashboard']);
+    expect(component.getBenutzerAnlage()?.erlaubteFachmodule).toEqual([]);
   });
   it('should submit the selected hierarchy only after the selection is complete', async () => {
     const daten = TestBed.inject(DatenzugriffService);

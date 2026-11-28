@@ -4,6 +4,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
 import { TAppBereich } from '../commons/models/app/app-bereich';
+import { getErlaubteAppBereiche } from '../commons/utils/benutzer/fachmodule';
 import { BenutzerStore } from '../stores/app/benutzer.store';
 
 export const bereichGuard: CanActivateFn = (route) => {
@@ -16,7 +17,7 @@ export const bereichGuard: CanActivateFn = (route) => {
     return router.createUrlTree(['/login']);
   }
 
-  if (!bereich || benutzerProfil.erlaubteBereiche.includes(bereich)) {
+  if (!bereich || getErlaubteAppBereiche(benutzerProfil.userRole, benutzerProfil.erlaubteFachmodule).includes(bereich)) {
     return true;
   }
 

@@ -1,10 +1,16 @@
 // pur-system/src/app/commons/models/domain/benutzer.ts
 
 import { Timestamp } from 'firebase/firestore';
-import { TAppBereich } from '../app/app-bereich';
 
 export type TUserRole = 'filiale' | 'office' | 'mitarbeiter' | 'master';
 export type TBenutzerZugriffe = Record<string, Record<string, string[]>>;
+export type TFachmodul =
+  | 'personalplanung'
+  | 'zeiterfassung'
+  | 'filialkasse'
+  | 'technikerkasse'
+  | 'sozialkonzept'
+  | 'oasis';
 
 // ===== Anwendungs-Typen ====================
 
@@ -12,7 +18,7 @@ export interface IBenutzerAnlage {
   namensbestandteil: string;
   anzeigename: string;
   userRole: TUserRole;
-  erlaubteBereiche: TAppBereich[];
+  erlaubteFachmodule: TFachmodul[];
   zugriffe: TBenutzerZugriffe;
   firmaMitarbeiterId?: string;
   passwort: string;
@@ -31,7 +37,7 @@ export interface IBenutzerProfilEintrag extends IBenutzerProfilDokument {
 export interface IBenutzerProfilAktualisierung {
   anzeigename: string;
   aktiv: boolean;
-  erlaubteBereiche: TAppBereich[];
+  erlaubteFachmodule: TFachmodul[];
 }
 
 export interface IBenutzerDatenzuordnung {
@@ -52,7 +58,7 @@ export interface IBenutzerProfilDokument {
   anzeigename: string;
   aktiv: boolean;
   userRole: TUserRole;
-  erlaubteBereiche: TAppBereich[];
+  erlaubteFachmodule?: TFachmodul[];
   zugriffe: TBenutzerZugriffe;
   firmaMitarbeiterId?: string;
   erstelltAm?: Timestamp;

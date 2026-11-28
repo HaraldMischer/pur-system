@@ -12,19 +12,16 @@ import { MatInputModule } from '@angular/material/input';
 import {
   IBenutzerProfilAktualisierung,
   IBenutzerProfilEintrag,
+  TFachmodul,
 } from '../../../../../commons/models/domain/benutzer';
-import {
-  buildErlaubteBereiche,
-  getWaehlbareAppBereiche,
-  TWaehlbarerAppBereich,
-} from '../../../../../commons/utils/benutzer/erlaubte-bereiche';
+import { getFachmodule, istFachmodulWaehlbar } from '../../../../../commons/utils/benutzer/fachmodule';
 import { nichtLeerValidator } from '../../../../../commons/validators/nicht-leer.validator';
 import { AuthService } from '../../../../../services/firebase/auth.service';
 import { BenutzerVerwaltungStore } from '../../../../../stores/domain/benutzer-verwaltung.store';
 
 // ===== Top-Level Helper =====================
 
-type TErlaubteBereicheForm = { [K in TWaehlbarerAppBereich]: FormControl<boolean> };
+type TFachmoduleForm = { [K in TFachmodul]: FormControl<boolean> };
 
 export interface IBenutzerBearbeitenDialogDaten {
   profil: IBenutzerProfilEintrag;
@@ -57,6 +54,7 @@ export class BenutzerBearbeitenDialog {
   // ===== Interner State =======================
 
   private urspruenglicherDatenwert = '';
+  private readonly fachmoduleFehlen = !Array.isArray(this.dialogDaten.profil.erlaubteFachmodule);
 
   // ===== Öffentliche Werte ====================
 
@@ -70,7 +68,7 @@ export class BenutzerBearbeitenDialog {
         : this.profil.userRole === 'mitarbeiter'
           ? 'Mitarbeiter-Benutzer bearbeiten'
           : 'Master-Benutzer bearbeiten';
-  readonly bereiche = getWaehlbareAppBereiche(this.profil.userRole);
+  readonly fachmodule = getFachmodule();
   readonly hatAenderungen = signal(false);
   readonly benutzerForm = new FormGroup({
     anzeigename: new FormControl(this.profil.anzeigename, {
@@ -78,24 +76,23 @@ export class BenutzerBearbeitenDialog {
       validators: [Validators.required, nichtLeerValidator],
     }),
     aktiv: new FormControl(this.profil.aktiv, { nonNullable: true }),
-    erlaubteBereiche: new FormGroup<TErlaubteBereicheForm>({
-      schichtplan: new FormControl(this.profil.erlaubteBereiche.includes('schichtplan'), {
-        nonNullable: true,
-      }),
-      mitarbeiter: new FormControl(this.profil.erlaubteBereiche.includes('mitarbeiter'), {
-        nonNullable: true,
-      }),
-      einstellungen: new FormControl(this.profil.erlaubteBereiche.includes('einstellungen'), {
-        nonNullable: true,
-      }),
+    erlaubteFachmodule: new FormGroup<TFachmoduleForm>({
+      personalplanung: new FormControl(this.profil.erlaubteFachmodule?.includes('personalplanung') ?? false, { nonNullable: true }),
+      zeiterfassung: new FormControl(this.profil.erlaubteFachmodule?.includes('zeiterfassung') ?? false, { nonNullable: true }),
+      filialkasse: new FormControl(this.profil.erlaubteFachmodule?.includes('filialkasse') ?? false, { nonNullable: true }),
+      technikerkasse: new FormControl(this.profil.erlaubteFachmodule?.includes('technikerkasse') ?? false, { nonNullable: true }),
+      sozialkonzept: new FormControl(this.profil.erlaubteFachmodule?.includes('sozialkonzept') ?? false, { nonNullable: true }),
+      oasis: new FormControl(this.profil.erlaubteFachmodule?.includes('oasis') ?? false, { nonNullable: true }),
     }),
   });
   constructor() {
+    this.updateFormStatus();
     if (this.istEigenesProfil) {
       this.benutzerForm.controls.aktiv.disable();
     }
 
     this.urspruenglicherDatenwert = JSON.stringify(this.getAktualisierung());
+    this.updateAenderungsstatus();
     this.benutzerForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.updateAenderungsstatus();
     });
@@ -143,6 +140,11 @@ export class BenutzerBearbeitenDialog {
     }
 
     this.benutzerForm.enable({ emitEvent: false });
+    for (const modul of this.fachmodule) {
+      const control = this.benutzerForm.controls.erlaubteFachmodule.controls[modul.value];
+      if (this.profil.userRole === 'master') control.setValue(true, { emitEvent: false });
+      if (!istFachmodulWaehlbar(this.profil.userRole, modul.value)) control.disable({ emitEvent: false });
+    }
     if (this.istEigenesProfil) {
       this.benutzerForm.controls.aktiv.disable({ emitEvent: false });
     }
@@ -150,21 +152,20 @@ export class BenutzerBearbeitenDialog {
 
   private updateAenderungsstatus(): void {
     this.hatAenderungen.set(
-      JSON.stringify(this.getAktualisierung()) !== this.urspruenglicherDatenwert,
+      this.fachmoduleFehlen || JSON.stringify(this.getAktualisierung()) !== this.urspruenglicherDatenwert,
     );
   }
 
   private getAktualisierung(): IBenutzerProfilAktualisierung {
     const value = this.benutzerForm.getRawValue();
-    const ausgewaehlteBereiche = this.bereiche
-      .filter((bereich) => value.erlaubteBereiche[bereich.value])
-      .map((bereich) => bereich.value);
-    const erlaubteBereiche = buildErlaubteBereiche(this.profil.userRole, ausgewaehlteBereiche);
+    const erlaubteFachmodule = this.fachmodule
+      .filter((modul) => this.profil.userRole === 'master' || value.erlaubteFachmodule[modul.value])
+      .map((modul) => modul.value);
 
     return {
       anzeigename: value.anzeigename,
       aktiv: value.aktiv,
-      erlaubteBereiche,
+      erlaubteFachmodule,
     };
   }
 }

@@ -16,7 +16,6 @@ import {
   IUnternehmerAuswahl,
 } from '../../commons/models/domain/datenzugriff';
 import { IMitarbeiterAuswahl } from '../../commons/models/domain/mitarbeiter';
-import { buildErlaubteBereiche } from '../../commons/utils/benutzer/erlaubte-bereiche';
 import { getFirebaseErrorMessage } from '../../commons/utils/errors/firebase-error-message';
 import { StoreSnapshotService } from '../../services/core/store-snapshot.service';
 import { DatenzugriffService } from '../../services/domain/datenzugriff.service';
@@ -383,7 +382,7 @@ export const BenutzerVerwaltungStore = signalStore(
             email: createdBenutzer.email,
             anzeigename: anlage.anzeigename,
             userRole: anlage.userRole,
-            erlaubteBereiche: anlage.erlaubteBereiche,
+            erlaubteFachmodule: anlage.erlaubteFachmodule,
             zugriffe: anlage.zugriffe,
             ...(anlage.firmaMitarbeiterId ? { firmaMitarbeiterId: anlage.firmaMitarbeiterId } : {}),
             aktiv: true,
@@ -431,10 +430,7 @@ export const BenutzerVerwaltungStore = signalStore(
         try {
           const gespeicherteAktualisierung: IBenutzerProfilAktualisierung = {
             ...aktualisierung,
-            erlaubteBereiche: buildErlaubteBereiche(
-              profil.userRole,
-              aktualisierung.erlaubteBereiche,
-            ),
+            erlaubteFachmodule: aktualisierung.erlaubteFachmodule,
           };
           await service.updateBenutzerProfil(profil.uid, gespeicherteAktualisierung);
           const aktualisiertesProfil: IBenutzerProfilEintrag = {

@@ -17,7 +17,7 @@ describe('BenutzerMitarbeiterzuordnung', () => {
     anzeigename: 'Mitarbeiter Benutzer',
     aktiv: true,
     userRole: 'mitarbeiter',
-    erlaubteBereiche: ['dashboard'],
+    erlaubteFachmodule: [],
     zugriffe: { u: { f: [] } },
     firmaMitarbeiterId: 'm-1',
   };

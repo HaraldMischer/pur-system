@@ -22,7 +22,7 @@ describe('BenutzerVerwaltung', () => {
     anzeigename: 'Office Benutzer',
     aktiv: true,
     userRole: 'office',
-    erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { u: { f: ['b'] } },
   };
   const openMock = vi.fn();
@@ -136,7 +136,7 @@ describe('BenutzerVerwaltung', () => {
       ...profil,
       uid: 'master-1',
       userRole: 'master',
-      erlaubteBereiche: ['dashboard', 'system'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     };
     storeMock.benutzerprofile.set([masterProfil]);

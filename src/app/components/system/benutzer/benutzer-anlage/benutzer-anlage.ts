@@ -27,28 +27,24 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { distinctUntilChanged } from 'rxjs';
-import { IBenutzerAnlage, TUserRole } from '../../../../commons/models/domain/benutzer';
+import { IBenutzerAnlage, TFachmodul, TUserRole } from '../../../../commons/models/domain/benutzer';
 import {
   buildAnmeldename,
   normalizeNamensbestandteil,
 } from '../../../../commons/utils/auth/technische-anmeldeadresse';
-import {
-  buildErlaubteBereiche,
-  getWaehlbareAppBereiche,
-  TWaehlbarerAppBereich,
-} from '../../../../commons/utils/benutzer/erlaubte-bereiche';
+import { getFachmodule, istFachmodulWaehlbar } from '../../../../commons/utils/benutzer/fachmodule';
 import { nichtLeerValidator } from '../../../../commons/validators/nicht-leer.validator';
 import { BenutzerVerwaltungStore } from '../../../../stores/domain/benutzer-verwaltung.store';
 import { DatenzugriffSelector } from '../datenzugriff-selector/datenzugriff-selector';
 
 // ===== Top-Level Helper =====================
 
-type TErlaubteBereicheForm = { [K in TWaehlbarerAppBereich]: FormControl<boolean> };
+type TFachmoduleForm = { [K in TFachmodul]: FormControl<boolean> };
 type TBenutzerAnlageForm = {
   namensbestandteil: FormControl<string>;
   anzeigename: FormControl<string>;
   userRole: FormControl<TUserRole>;
-  erlaubteBereiche: FormGroup<TErlaubteBereicheForm>;
+  erlaubteFachmodule: FormGroup<TFachmoduleForm>;
   firmaMitarbeiterId: FormControl<string | null>;
   passwort: FormControl<string>;
 };
@@ -102,10 +98,13 @@ export class BenutzerAnlage implements OnInit {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    erlaubteBereiche: new FormGroup<TErlaubteBereicheForm>({
-      schichtplan: new FormControl(false, { nonNullable: true }),
-      mitarbeiter: new FormControl(false, { nonNullable: true }),
-      einstellungen: new FormControl(false, { nonNullable: true }),
+    erlaubteFachmodule: new FormGroup<TFachmoduleForm>({
+      personalplanung: new FormControl(false, { nonNullable: true }),
+      zeiterfassung: new FormControl(false, { nonNullable: true }),
+      filialkasse: new FormControl(false, { nonNullable: true }),
+      technikerkasse: new FormControl(false, { nonNullable: true }),
+      sozialkonzept: new FormControl(false, { nonNullable: true }),
+      oasis: new FormControl(false, { nonNullable: true }),
     }),
     firmaMitarbeiterId: new FormControl<string | null>(null),
     passwort: new FormControl('', {
@@ -120,9 +119,7 @@ export class BenutzerAnlage implements OnInit {
    *
    * @returns Die rollenabhängigen Bereichsoptionen.
    */
-  get bereiche() {
-    return getWaehlbareAppBereiche(this.benutzerForm.controls.userRole.value);
-  }
+  readonly fachmodule = getFachmodule();
 
   constructor() {
     effect(() => {
@@ -138,6 +135,7 @@ export class BenutzerAnlage implements OnInit {
     this.benutzerForm.controls.userRole.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((userRole) => {
+        this.benutzerForm.controls.erlaubteFachmodule.reset({}, { emitEvent: false });
         this.verwaltungStore.selectUnternehmer([]);
         this.verwaltungStore.selectMitarbeiter(null);
         const firmaMitarbeiterId = this.benutzerForm.controls.firmaMitarbeiterId;
@@ -268,16 +266,16 @@ export class BenutzerAnlage implements OnInit {
     }
 
     const formValue = this.benutzerForm.getRawValue();
-    const ausgewaehlteBereiche = this.bereiche
-      .filter((bereich) => formValue.erlaubteBereiche[bereich.value])
-      .map((bereich) => bereich.value);
-    const erlaubteBereiche = buildErlaubteBereiche(formValue.userRole, ausgewaehlteBereiche);
+    const erlaubteFachmodule = this.fachmodule
+      .filter((modul) => formValue.userRole === 'master' ||
+        (istFachmodulWaehlbar(formValue.userRole, modul.value) && formValue.erlaubteFachmodule[modul.value]))
+      .map((modul) => modul.value);
 
     return {
       namensbestandteil: formValue.namensbestandteil,
       anzeigename: formValue.anzeigename,
       userRole: formValue.userRole,
-      erlaubteBereiche,
+      erlaubteFachmodule,
       zugriffe: formValue.userRole === 'master' ? {} : this.verwaltungStore.zugriffe(),
       ...(formValue.userRole === 'mitarbeiter' && formValue.firmaMitarbeiterId
         ? { firmaMitarbeiterId: formValue.firmaMitarbeiterId }
@@ -303,6 +301,12 @@ export class BenutzerAnlage implements OnInit {
     }
 
     this.benutzerForm.enable({ emitEvent: false });
+    const rolle = this.benutzerForm.controls.userRole.value;
+    for (const modul of this.fachmodule) {
+      const control = this.benutzerForm.controls.erlaubteFachmodule.controls[modul.value];
+      if (rolle === 'master') control.setValue(true, { emitEvent: false });
+      if (!istFachmodulWaehlbar(rolle, modul.value)) control.disable({ emitEvent: false });
+    }
     const mitarbeiterAuswahlVerfuegbar =
       this.verwaltungStore.mitarbeiterFirma() !== null &&
       this.verwaltungStore.mitarbeiterAuswahlIsLoaded() &&
@@ -324,9 +328,13 @@ export class BenutzerAnlage implements OnInit {
       namensbestandteil: '',
       anzeigename: '',
       userRole: 'filiale',
-      erlaubteBereiche: {
-        schichtplan: false,
-        mitarbeiter: false,
+      erlaubteFachmodule: {
+        personalplanung: false,
+        zeiterfassung: false,
+        filialkasse: false,
+        technikerkasse: false,
+        sozialkonzept: false,
+        oasis: false,
       },
       firmaMitarbeiterId: null,
       passwort: '',

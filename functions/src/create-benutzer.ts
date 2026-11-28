@@ -1,6 +1,7 @@
 // pur-system/functions/src/create-benutzer.ts
 
 import { HttpsError } from 'firebase-functions/v2/https';
+import { parseFachmodule, TFachmodul } from './fachmodule';
 
 import {
   buildAnmeldename,
@@ -9,17 +10,8 @@ import {
 } from './technische-anmeldeadresse';
 
 const USER_ROLES = ['filiale', 'office', 'master', 'mitarbeiter'] as const;
-const APP_BEREICHE = [
-  'dashboard',
-  'schichtplan',
-  'mitarbeiter',
-  'einstellungen',
-  'system',
-] as const;
-const WAEHLBARE_APP_BEREICHE = ['schichtplan', 'mitarbeiter', 'einstellungen'] as const;
 
 type TUserRole = (typeof USER_ROLES)[number];
-type TAppBereich = (typeof APP_BEREICHE)[number];
 
 type TBenutzerZugriffe = Record<string, Record<string, string[]>>;
 
@@ -27,7 +19,7 @@ export interface ICreateBenutzerData {
   namensbestandteil: string;
   anzeigename: string;
   userRole: TUserRole;
-  erlaubteBereiche: TAppBereich[];
+  erlaubteFachmodule: TFachmodul[];
   zugriffe: TBenutzerZugriffe;
   firmaMitarbeiterId?: string;
   passwort: string;
@@ -44,7 +36,7 @@ interface ICreateBenutzerProfilData {
   email: string;
   anzeigename: string;
   userRole: TUserRole;
-  erlaubteBereiche: TAppBereich[];
+  erlaubteFachmodule: TFachmodul[];
   zugriffe: TBenutzerZugriffe;
   firmaMitarbeiterId?: string;
 }
@@ -155,7 +147,7 @@ function parseCreateBenutzerData(value: unknown): IParsedCreateBenutzerData {
       : '';
   const anzeigename = typeof value['anzeigename'] === 'string' ? value['anzeigename'].trim() : '';
   const userRole = value['userRole'];
-  const erlaubteBereiche = value['erlaubteBereiche'];
+  const erlaubteFachmodule = value['erlaubteFachmodule'];
   const firmaMitarbeiterIdValue = value['firmaMitarbeiterId'];
   const passwort = typeof value['passwort'] === 'string' ? value['passwort'] : undefined;
 
@@ -184,12 +176,7 @@ function parseCreateBenutzerData(value: unknown): IParsedCreateBenutzerData {
   const anmeldename = buildAnmeldename(namensbestandteil, userRole);
   const email = buildTechnischeAnmeldeadresse(anmeldename);
 
-  if (
-    !isStringArray(erlaubteBereiche) ||
-    erlaubteBereiche.some((bereich) => !APP_BEREICHE.includes(bereich as TAppBereich))
-  ) {
-    throw new HttpsError('invalid-argument', 'Die erlaubten Bereiche sind ungültig.');
-  }
+  const normalisierteFachmodule = parseFachmodule(erlaubteFachmodule, userRole);
 
   if (!passwort || passwort.length < 8) {
     throw new HttpsError(
@@ -198,21 +185,12 @@ function parseCreateBenutzerData(value: unknown): IParsedCreateBenutzerData {
     );
   }
 
-  const ausgewaehlteBereiche = new Set(erlaubteBereiche);
-  const normalisierteBereiche: TAppBereich[] = [
-    'dashboard',
-    ...WAEHLBARE_APP_BEREICHE.filter((bereich) => ausgewaehlteBereiche.has(bereich)),
-  ];
-  if (userRole === 'master') {
-    normalisierteBereiche.push('system');
-  }
-
   const parsed: IParsedCreateBenutzerData = {
     anmeldename,
     email,
     anzeigename,
     userRole: userRole as TUserRole,
-    erlaubteBereiche: normalisierteBereiche,
+    erlaubteFachmodule: normalisierteFachmodule,
     zugriffe: parseZugriffe(value['zugriffe'], userRole === 'mitarbeiter'),
     passwort,
   };

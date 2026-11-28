@@ -30,7 +30,7 @@ function createProfil(userRole: TUserRole): IBenutzerProfilDokument {
     anzeigename: 'Test',
     aktiv: true,
     userRole,
-    erlaubteBereiche: ['dashboard', 'schichtplan', 'mitarbeiter', 'system'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
   };
 }
@@ -118,7 +118,7 @@ describe('AppSidenav', () => {
 
   it('should show the account name and login name', () => {
     benutzerStoreMock.benutzerProfil.mockReturnValue({
-      ...createProfil('master'),
+      ...createProfil('office'),
       anmeldename: 'pur-system-master',
       anzeigename: 'Pur System Master',
     });
@@ -208,8 +208,8 @@ describe('AppSidenav', () => {
 
   it('should hide navigation entries without permission', () => {
     benutzerStoreMock.benutzerProfil.mockReturnValue({
-      ...createProfil('master'),
-      erlaubteBereiche: ['dashboard'],
+      ...createProfil('office'),
+      erlaubteFachmodule: [],
     });
     const fixture = TestBed.createComponent(AppSidenavHost);
     fixture.detectChanges();

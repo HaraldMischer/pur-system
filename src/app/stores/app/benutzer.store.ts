@@ -6,6 +6,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 
 import { environment } from '../../../environments/environment';
 import { TAppBereich } from '../../commons/models/app/app-bereich';
+import { getErlaubteAppBereiche } from '../../commons/utils/benutzer/fachmodule';
 import { TFirestoreLesestrategie } from '../../commons/models/app/firestore-lesestrategie.types';
 import { IBenutzerProfilDokument } from '../../commons/models/domain/benutzer';
 import { getFirebaseErrorMessage } from '../../commons/utils/errors/firebase-error-message';
@@ -51,7 +52,8 @@ export const BenutzerStore = signalStore(
       return store.benutzerProfil()?.aktiv === false;
     });
     const erlaubteBereiche = computed(() => {
-      return store.benutzerProfil()?.erlaubteBereiche ?? [];
+      const profil = store.benutzerProfil();
+      return profil ? getErlaubteAppBereiche(profil.userRole, profil.erlaubteFachmodule) : [];
     });
     const zugriffe = computed(() => {
       return store.benutzerProfil()?.zugriffe ?? {};
@@ -220,7 +222,7 @@ export const BenutzerStore = signalStore(
       function darfBereichNutzen(bereich: TAppBereich): boolean {
         const benutzerProfil = store.benutzerProfil();
 
-        return benutzerProfil?.aktiv === true && benutzerProfil.erlaubteBereiche.includes(bereich);
+        return benutzerProfil?.aktiv === true && getErlaubteAppBereiche(benutzerProfil.userRole, benutzerProfil.erlaubteFachmodule).includes(bereich);
       }
 
       /**

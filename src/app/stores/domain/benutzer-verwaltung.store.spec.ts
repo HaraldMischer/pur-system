@@ -15,7 +15,7 @@ describe('BenutzerVerwaltungStore', () => {
     namensbestandteil: 'testbenutzer',
     anzeigename: 'Test Benutzer',
     userRole: 'office',
-    erlaubteBereiche: ['dashboard'],
+    erlaubteFachmodule: [],
     zugriffe: {},
     passwort: 'SicheresPasswort123!',
   };
@@ -111,7 +111,7 @@ describe('BenutzerVerwaltungStore', () => {
       email: 'testbenutzer-office@pur-system.invalid',
       anzeigename: anlage.anzeigename,
       userRole: anlage.userRole,
-      erlaubteBereiche: anlage.erlaubteBereiche,
+      erlaubteFachmodule: anlage.erlaubteFachmodule,
       zugriffe: anlage.zugriffe,
       aktiv: true,
     });
@@ -160,7 +160,7 @@ describe('BenutzerVerwaltungStore', () => {
       anzeigename: 'Office Alt',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { u: { f: ['b'] } },
     });
     store.selectBenutzer('office-1');
@@ -168,7 +168,7 @@ describe('BenutzerVerwaltungStore', () => {
     const result = await store.updateBenutzerProfil({
       anzeigename: 'Office Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+      erlaubteFachmodule: ['personalplanung'],
     });
 
     expect(serviceMock.updateBenutzerProfil).toHaveBeenCalledWith(
@@ -189,7 +189,7 @@ describe('BenutzerVerwaltungStore', () => {
       anzeigename: 'Office Alt',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { u: { f: ['b'] } },
     });
     store.selectBenutzer('office-1');
@@ -200,7 +200,7 @@ describe('BenutzerVerwaltungStore', () => {
     await store.updateBenutzerProfil({
       anzeigename: 'Office Neu',
       aktiv: true,
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
     });
     expect(store.createdBenutzer()).toBeNull();
     expect(store.updateSuccess()).not.toBeNull();
@@ -219,7 +219,7 @@ describe('BenutzerVerwaltungStore', () => {
       anzeigename: 'Master',
       aktiv: true,
       userRole: 'master',
-      erlaubteBereiche: ['system'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
     store.selectBenutzer('master-1');
@@ -228,7 +228,7 @@ describe('BenutzerVerwaltungStore', () => {
       store.updateBenutzerProfil({
         anzeigename: 'Master',
         aktiv: false,
-        erlaubteBereiche: ['system'],
+        erlaubteFachmodule: [],
       }),
     ).rejects.toThrow('Ungültige Änderung');
     expect(serviceMock.updateBenutzerProfil).not.toHaveBeenCalled();
@@ -244,7 +244,7 @@ describe('BenutzerVerwaltungStore', () => {
       anzeigename: 'Office',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { 'u-alt': { 'f-alt': ['b-alt'] } },
     });
     store.selectBenutzer('office-1');
@@ -269,7 +269,7 @@ describe('BenutzerVerwaltungStore', () => {
       anzeigename: 'Mitarbeiter',
       aktiv: true,
       userRole: 'mitarbeiter',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { 'u-alt': { 'f-alt': [] } },
       firmaMitarbeiterId: 'm-alt',
     });
@@ -303,7 +303,7 @@ describe('BenutzerVerwaltungStore', () => {
       anzeigename: 'Mitarbeiter',
       aktiv: true,
       userRole: 'mitarbeiter',
-      erlaubteBereiche: ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe: { u: { f: [] } },
       firmaMitarbeiterId: 'm-1',
     });

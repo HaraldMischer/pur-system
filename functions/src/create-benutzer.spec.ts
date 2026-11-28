@@ -10,7 +10,7 @@ describe('handleCreateBenutzer', () => {
     namensbestandteil: 'Test Benutzer',
     anzeigename: 'Test Benutzer',
     userRole: 'office',
-    erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'firma-1': ['filiale-1'] } },
     passwort: 'SicheresPasswort123!',
   };
@@ -63,7 +63,7 @@ describe('handleCreateBenutzer', () => {
       email: 'test.benutzer-office@pur-system.invalid',
       anzeigename: data.anzeigename,
       userRole: data.userRole,
-      erlaubteBereiche: data.erlaubteBereiche,
+      erlaubteFachmodule: data.erlaubteFachmodule,
       zugriffe: data.zugriffe,
     });
     expect(dependencies.setBenutzerProfilDokument.mock.calls[0][1]).not.toHaveProperty('passwort');
@@ -121,7 +121,7 @@ describe('handleCreateBenutzer', () => {
           auth: { uid: 'master-123' },
           data: {
             ...data,
-            erlaubteBereiche: ['ungueltig'],
+            erlaubteFachmodule: ['ungueltig'],
           },
         },
         dependencies,
@@ -133,13 +133,13 @@ describe('handleCreateBenutzer', () => {
     expect(dependencies.createAuthBenutzer).not.toHaveBeenCalled();
   });
 
-  it('should always add dashboard and remove system administration for non-master accounts', async () => {
+  it('should normalize selected modules for non-master accounts', async () => {
     const dependencies = createDependencies();
 
     await handleCreateBenutzer(
       {
         auth: { uid: 'master-123' },
-        data: { ...data, erlaubteBereiche: ['system', 'mitarbeiter', 'einstellungen'] },
+        data: { ...data, erlaubteFachmodule: ['oasis', 'personalplanung', 'oasis'] },
       },
       dependencies,
     );
@@ -147,29 +147,29 @@ describe('handleCreateBenutzer', () => {
     expect(dependencies.setBenutzerProfilDokument).toHaveBeenCalledWith(
       'neu-123',
       expect.objectContaining({
-        erlaubteBereiche: ['dashboard', 'mitarbeiter', 'einstellungen'],
+        erlaubteFachmodule: ['personalplanung', 'oasis'],
       }),
     );
   });
 
-  it('should always add dashboard and system administration for master accounts', async () => {
+  it('should assign all modules to master accounts', async () => {
     const dependencies = createDependencies();
 
     await handleCreateBenutzer(
       {
         auth: { uid: 'master-123' },
-        data: { ...data, userRole: 'master', erlaubteBereiche: [], zugriffe: {} },
+        data: { ...data, userRole: 'master', erlaubteFachmodule: [], zugriffe: {} },
       },
       dependencies,
     );
 
     expect(dependencies.setBenutzerProfilDokument).toHaveBeenCalledWith(
       'neu-123',
-      expect.objectContaining({ erlaubteBereiche: ['dashboard', 'system'] }),
+      expect.objectContaining({ erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'] }),
     );
   });
 
-  it('should preserve selected optional areas between mandatory master areas', async () => {
+  it('should assign all modules to master even with a partial selection', async () => {
     const dependencies = createDependencies();
 
     await handleCreateBenutzer(
@@ -178,7 +178,7 @@ describe('handleCreateBenutzer', () => {
         data: {
           ...data,
           userRole: 'master',
-          erlaubteBereiche: ['mitarbeiter', 'schichtplan'],
+          erlaubteFachmodule: ['personalplanung'],
           zugriffe: {},
         },
       },
@@ -188,7 +188,7 @@ describe('handleCreateBenutzer', () => {
     expect(dependencies.setBenutzerProfilDokument).toHaveBeenCalledWith(
       'neu-123',
       expect.objectContaining({
-        erlaubteBereiche: ['dashboard', 'schichtplan', 'mitarbeiter', 'system'],
+        erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
       }),
     );
   });
@@ -400,7 +400,7 @@ describe('handleCreateBenutzer', () => {
     const mitarbeiterData: ICreateBenutzerData = {
       ...data,
       userRole: 'mitarbeiter',
-      erlaubteBereiche: ['dashboard', 'schichtplan'],
+      erlaubteFachmodule: ['personalplanung'],
       zugriffe: { u: { f: [] } },
       firmaMitarbeiterId: 'm-1',
     };
@@ -420,7 +420,7 @@ describe('handleCreateBenutzer', () => {
       'neu-123',
       expect.objectContaining({
         userRole: 'mitarbeiter',
-        erlaubteBereiche: ['dashboard', 'schichtplan'],
+        erlaubteFachmodule: ['personalplanung'],
         zugriffe: { u: { f: [] } },
         firmaMitarbeiterId: 'm-1',
       }),
@@ -444,7 +444,7 @@ describe('handleCreateBenutzer', () => {
           data: {
             ...data,
             userRole: 'mitarbeiter',
-            erlaubteBereiche: ['dashboard'],
+            erlaubteFachmodule: [],
             ...zuordnung,
           },
         },

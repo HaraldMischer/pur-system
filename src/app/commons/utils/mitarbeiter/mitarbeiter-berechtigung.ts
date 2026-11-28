@@ -1,6 +1,7 @@
 // pur-system/src/app/commons/utils/mitarbeiter/mitarbeiter-berechtigung.ts
 
 import { IBenutzerProfilDokument } from '../../models/domain/benutzer';
+import { getErlaubteAppBereiche } from '../benutzer/fachmodule';
 
 /**
  * Prüft, ob ein Benutzerprofil den App-Bereich Mitarbeiter öffnen darf.
@@ -9,7 +10,7 @@ import { IBenutzerProfilDokument } from '../../models/domain/benutzer';
  * @returns `true`, wenn der Bereich zugewiesen und für die Rolle erreichbar ist.
  */
 export function darfMitarbeiterBereichNutzen(profil: IBenutzerProfilDokument): boolean {
-  if (!profil.aktiv || !profil.erlaubteBereiche.includes('mitarbeiter')) {
+  if (!profil.aktiv || !getErlaubteAppBereiche(profil.userRole, profil.erlaubteFachmodule).includes('mitarbeiter')) {
     return false;
   }
 

@@ -6,7 +6,7 @@ import { getNavigationLinks, getSichtbareRollenNavigation } from './rollen-navig
 
 function createProfil(
   userRole: TUserRole,
-  erlaubteBereiche: IBenutzerProfilDokument['erlaubteBereiche'],
+  erlaubteFachmodule: IBenutzerProfilDokument['erlaubteFachmodule'],
   aktiv = true,
 ): IBenutzerProfilDokument {
   return {
@@ -14,29 +14,37 @@ function createProfil(
     anzeigename: 'Test',
     aktiv,
     userRole,
-    erlaubteBereiche,
+    erlaubteFachmodule,
     zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
   };
 }
 
 describe('rollen-navigation', () => {
+  it('zeigt Mitarbeitern mit Personalplanung ausschließlich die Dienstplanansicht', () => {
+    const links = getNavigationLinks(getSichtbareRollenNavigation(createProfil('mitarbeiter', ['personalplanung'])).eintraege);
+    expect(links.map((link) => link.id)).toEqual(['dashboard', 'dienstplanansicht']);
+  });
+
   it('should combine the role navigation with the allowed areas', () => {
     const navigation = getSichtbareRollenNavigation(
-      createProfil('office', ['dashboard', 'schichtplan', 'system']),
+      createProfil('office', ['personalplanung']),
     );
 
     expect(navigation.darstellung).toBe('nested');
-    expect(navigation.eintraege.map((eintrag) => eintrag.id)).toEqual(['dashboard', 'schichtplan']);
+    expect(navigation.eintraege.map((eintrag) => eintrag.id)).toEqual(['dashboard', 'schichtplan', 'mitarbeiter', 'einstellungen']);
   });
 
   it('should preserve the configured nested renderer for master', () => {
     const navigation = getSichtbareRollenNavigation(
-      createProfil('master', ['dashboard', 'system']),
+      createProfil('master', []),
     );
 
     expect(navigation.darstellung).toBe('nested');
     expect(navigation.eintraege.map((eintrag) => eintrag.id)).toEqual([
       'dashboard',
+      'schichtplan',
+      'mitarbeiter',
+      'einstellungen',
       'system',
     ]);
   });
@@ -44,38 +52,42 @@ describe('rollen-navigation', () => {
   it.each(['office', 'filiale'] as const)(
     'should show the nested employee list only with a valid data scope for %s',
     (userRole) => {
-      const profil = createProfil(userRole, ['dashboard', 'mitarbeiter']);
+      const profil = createProfil(userRole, ['personalplanung']);
 
       expect(getSichtbareRollenNavigation(profil)).toMatchObject({
         darstellung: 'nested',
         eintraege: [
           { id: 'dashboard' },
+          expect.objectContaining({ id: 'schichtplan' }),
           { id: 'mitarbeiter', kinder: [{ id: 'mitarbeiterliste' }] },
+          expect.objectContaining({ id: 'einstellungen' }),
         ],
       });
 
       expect(
         getSichtbareRollenNavigation({ ...profil, zugriffe: { 'u-1': { 'f-1': [] } } }).eintraege,
-      ).toEqual([expect.objectContaining({ id: 'dashboard' })]);
+      ).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'mitarbeiter' })]));
     },
   );
 
   it('should show the assigned employee area for master without a data scope', () => {
     const navigation = getSichtbareRollenNavigation({
-      ...createProfil('master', ['dashboard', 'mitarbeiter', 'system']),
+      ...createProfil('master', []),
       zugriffe: {},
     });
 
     expect(navigation.eintraege.map((eintrag) => eintrag.id)).toEqual([
       'dashboard',
+      'schichtplan',
       'mitarbeiter',
+      'einstellungen',
       'system',
     ]);
   });
 
   it('should provide no entries for an inactive profile', () => {
     const navigation = getSichtbareRollenNavigation(
-      createProfil('master', ['dashboard', 'system'], false),
+      createProfil('master', [], false),
     );
 
     expect(navigation.eintraege).toEqual([]);

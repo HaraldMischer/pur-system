@@ -8,6 +8,7 @@
 - `[ ]` offen
 - `[-]` zurückgestellt
 
+
 ## 26. Schichtmodell abschließen
 
 ### Ziel
@@ -225,7 +226,6 @@ Zu löschen:
 - [x] Konfliktprüfung, Pausenberechnung, Versionierung und Veröffentlichung funktionieren für das Schichtmodell konsistent.
 - [ ] Der Modelldialog zeigt die tatsächliche Arbeitszeit einschließlich Vor- und Nachbereitung nachvollziehbar an.
 - [ ] Automatisierte Tests, Rules-Tests, Produktionsbuilds, Dokumentation und manuelle Prüfung sind erfolgreich.
-
 
 ## 27. Feiertage, Gedenk- und Trauertage fachlich neu ordnen
 

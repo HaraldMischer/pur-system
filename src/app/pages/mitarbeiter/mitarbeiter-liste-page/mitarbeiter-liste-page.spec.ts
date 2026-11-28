@@ -77,7 +77,7 @@ describe('MitarbeiterListePage', () => {
     anzeigename: 'Office',
     aktiv: true,
     userRole: 'office',
-    erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
   });
   let dialogMock: { open: ReturnType<typeof vi.fn> };
@@ -110,7 +110,7 @@ describe('MitarbeiterListePage', () => {
       anzeigename: 'Office',
       aktiv: true,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard', 'mitarbeiter'],
+      erlaubteFachmodule: ['personalplanung'],
       zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
     });
     dialogMock = { open: vi.fn() };

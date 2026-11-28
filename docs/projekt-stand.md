@@ -2,7 +2,7 @@
 
 # Projekt-Stand: Pur-System
 
-Stand: 15.11.2026. Dieses Dokument fasst den aktuell umgesetzten, geprüften und veröffentlichten Stand zusammen. Das
+Stand: 28.11.2026. Dieses Dokument fasst den aktuell umgesetzten, geprüften und veröffentlichten Stand zusammen. Das
 langfristige Zielbild steht im [Projektplan](./projekt-plan.md), fachliche und technische Details in den dort verlinkten
 Hauptquellen.
 
@@ -21,8 +21,8 @@ Hauptquellen.
 
 - Die App-Shell besteht aus Toolbar, Sidebar und einem globalen Bannerbereich. Login und Initialisierungsfehler verwenden
   reduzierte beziehungsweise fachlich begrenzte Varianten.
-- Navigationen sind je Auth-Rolle zentral als `flat` oder `nested` konfiguriert. `erlaubteBereiche` filtert die sichtbaren und
-  erreichbaren Bereiche, verändert aber keine Datenrechte.
+- Navigationen sind je Auth-Rolle zentral als `flat` oder `nested` konfiguriert. Im Feature-Branch werden sichtbare und
+  erreichbare Bereiche aus Rolle und `erlaubteFachmodule` abgeleitet; Datenrechte bleiben grundsätzlich davon getrennt.
 - Die Hauptbereiche Dashboard, Schichtplan, Mitarbeiter, Einstellungen und System sind als direkt routbare Pages oder
   komponentenlose Elternrouten umgesetzt. Der Systembereich bleibt aktiven Mastern vorbehalten.
 - Auth-, Bereichs- und Rollenguards steuern die clientseitige Navigation. Firestore Rules und geschützte Functions setzen die
@@ -37,7 +37,10 @@ Hauptquellen.
 ## Anmeldung, Profile und Berechtigungen
 
 - Firebase Authentication stellt die Identität bereit; das Profil unter `benutzerprofil/{uid}` enthält Rolle, Aktivstatus,
-  App-Bereiche und Datenzuordnung.
+  Fachmodulfreigaben und Datenzuordnung.
+- Im Feature-Branch erhält Master alle sechs Fachmodule; Office und Filiale erhalten mit Personalplanung Dienstplan,
+  Mitarbeiter und Einstellungen. Mitarbeiter erhalten damit ausschließlich die Dienstplanansicht. Bestehende Profile ohne
+  Fachmodulfeld können auch mit leerer Auswahl gespeichert werden.
 - Das Login verwendet je Produktionsvariante das passende Rollensuffix. Der technische Anmeldename folgt dem vereinbarten
   Format und wird intern mit `@pur-system.invalid` als Firebase-Adresse verwendet.
 - Eine öffentliche Selbstregistrierung gibt es nicht. Ein aktiver Master legt Benutzer über eine geschützte Callable Function
@@ -230,9 +233,15 @@ Hauptquellen.
   13.11.2026 erfolgreich veröffentlicht.
 - Die Rules für den read-only Zugriff von Filialkonten auf alle obersten Filialstammdokumente der eigenen Firma wurden am
   15.11.2026 nach erfolgreichem Emulator-Test produktiv veröffentlicht. Untercollections fremder Filialen bleiben gesperrt.
+- Die Functions und Firestore Rules für die Fachmodulfreigaben wurden am 28.11.2026 in `pur-system` veröffentlicht. Die
+  zugehörige neue App-Version wurde noch nicht veröffentlicht.
 - Ein Git-Push führt kein Firebase-Deployment aus. Hosting, Rules und Functions werden getrennt und kontrolliert veröffentlicht.
 
 ## Bestätigter Prüfstand
+
+Am 28.11.2026 wurden für die Fachmodulumstellung 990 Frontend-, 89 Functions- und 63 Rules-Tests sowie alle vier Builds vom
+Benutzer als erfolgreich gemeldet. Der Benutzer bestätigte die vereinbarte manuelle Rollenprüfung und nach der Änderung des
+Dialog-Templates einen erneuten erfolgreichen Master-Build.
 
 Am 15.11.2026 wurden nach der firmenweiten Filialübersicht für Filialkonten folgende Prüfungen und Veröffentlichungen vom
 Benutzer bestätigt:

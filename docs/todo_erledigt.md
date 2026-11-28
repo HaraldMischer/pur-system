@@ -5050,3 +5050,77 @@ und operative Daten fremder Filialen bleiben unzugänglich; Mitarbeiter der ande
 - [x] Mitarbeiter-, Dienstplan- und andere Feature-Daten fremder Filialen bleiben außerhalb des geladenen und erlaubten
   Datenraums.
 - [x] Rules-Tests, Unit-Tests, betroffene Produktionsbuilds, Offline-Prüfung und Dokumentation sind erfolgreich.
+
+## 32. Fachmodulfreigaben für Benutzer einführen
+
+### Ziel
+
+Benutzer erhalten rollenabhängig Fachmodule statt einzeln zugewiesener App-Bereiche. Navigation und erreichbare Funktionen
+werden daraus abgeleitet; Datenzuordnung und CRUD-Rechte bleiben gesondert geregelt. Die Functions und Rules sind veröffentlicht;
+die App-Version ist noch nicht veröffentlicht.
+
+### Betroffene Dateien
+
+Änderungen:
+
+- src/app/commons/models/domain/benutzer.ts
+- src/app/commons/utils/benutzer/
+- src/app/commons/utils/navigation/ und src/app/commons/utils/mitarbeiter/
+- src/app/components/system/benutzer/benutzer-anlage/
+- src/app/components/system/benutzer/benutzer-verwaltung/benutzer-bearbeiten-dialog/
+- src/app/components/app-shell/app-sidenav/
+- src/app/guards/ und src/app/app.routes.ts
+- src/app/services/domain/benutzer.service.ts und zugehörige Tests
+- src/app/services/firebase/benutzer-verwaltung.service.ts und zugehörige Tests
+- src/app/stores/app/benutzer.store.ts und src/app/stores/domain/benutzer-verwaltung.store.ts sowie zugehörige Tests
+- functions/src/create-benutzer.ts, functions/src/update-benutzer-profil.ts, functions/src/index.ts und zugehörige Tests
+- firestore.rules und rules-tests/firestore.rules.test.mjs
+- docs/matrizen/berechtigungen.md, docs/system-grundlagen.md, docs/projekt-plan.md und docs/projekt-stand.md
+
+Neu hinzuzufügen:
+
+- src/app/commons/utils/benutzer/fachmodule.ts und zugehörige Tests
+- functions/src/fachmodule.ts und zugehörige Tests
+
+Die Fachmoduldateien wurden im Feature-Branch ergänzt.
+
+### [x] Schritt 1: Ausgangslage und Fachregeln klären
+
+- [x] Bereits vorgenommene Änderungen und verbleibende Compilerfehler prüfen und den Zwischenstand konsistent weiterführen.
+- [x] Mitarbeiter erhalten mit Personalplanung ausschließlich die Dienstplanansicht; weitere Funktionen bleiben gesperrt.
+- [x] Alle sechs Fachmodule sind auswählbar; für noch nicht umgesetzte Module werden keine leeren Navigationsgruppen angelegt.
+- [x] Master automatisch alle sechs Module zuweisen; Office und Filiale erhalten mit Personalplanung Dienstplan, Mitarbeiter
+      und Einstellungen. Gemeinsam benötigte Bereiche bleiben bei mindestens einer entsprechenden Freigabe erreichbar.
+- [x] Bestehende Profile ohne `erlaubteFachmodule` in der Benutzerverwaltung mit leerer Auswahl öffnen und beim Speichern
+      ergänzen; Master erhalten automatisch alle sechs Module.
+- [x] Keine Kompatibilität mit der veröffentlichten Anwendung vorsehen; `erlaubteBereiche` im neuen Modell nicht mehr auswerten.
+
+### [x] Schritt 2: Berechtigungsmatrix und Benutzerverwaltung ausrichten
+
+- [x] Rollenabhängige Modulfreigaben und Ableitung der App-Bereiche in der Berechtigungsmatrix verbindlich festlegen.
+- [x] Die Ausnahme für Filialeinstellungen und den Mitarbeiterzugriff ausdrücklich festlegen, bevor Rules angepasst werden.
+- [x] Profilmodell, Anlage und Bearbeitung auf `erlaubteFachmodule` ausrichten und Masterauswahl gegen Abwahl schützen.
+- [x] Checkboxen, Rollenwechsel, Schreibzustände und Erhalt vorhandener Eingaben fachlich prüfen.
+
+### [x] Schritt 3: Navigation, Functions und Rules umstellen
+
+- [x] Sidebar, Guards und fachliche Zugriffsprüfungen auf eine gemeinsame rollenabhängige Ableitung ausrichten.
+- [x] Functions validieren und speichern die Modulfreigaben rollenabhängig und stellen Masterfreigaben sicher.
+- [x] Firestore Rules gemäß aktualisierter Matrix anpassen; Datenzuordnungen und CRUD-Rechte bleiben wirksam.
+- [x] Profile ohne Fachmodulfeld sicher behandeln und die Ergänzung über die Benutzerbearbeitung ermöglichen.
+
+### [x] Tests und Abschluss
+
+- [x] Bestehende Tests und Testprofile fachlich auf Fachmodule umstellen; Rollen, Freigabe und Entzug, Navigation und
+      Fehlerfälle gezielt prüfen.
+- [x] Functions- und Rules-Tests für erlaubte und verbotene Zugriffe einschließlich Filialeinstellungen ergänzen.
+- [x] `npm test`, `npm run test:functions` und `npm run test:rules` erfolgreich ausführen.
+- [x] `npm run build:master`, `npm run build:office`, `npm run build:filiale` und `npm run build:mitarbeiter` erfolgreich ausführen.
+- [x] Anlage, Bearbeitung und Navigation mit Master-, Office- und Filialkonten sowie den beschlossenen Mitarbeiterrechten prüfen.
+- [x] Dokumentation und Projektstand aktualisieren; Functions und Rules veröffentlicht, App-Veröffentlichung noch offen.
+
+### [x] Erledigt, wenn
+
+- [x] Fachmodule werden rollenabhängig gespeichert und steuern die vereinbarten erreichbaren Funktionen.
+- [x] Datenzugriffe entsprechen der Berechtigungsmatrix; bestehende Profile können in der Benutzerverwaltung ergänzt werden.
+- [x] Tests, Builds und manuelle Rollenprüfung sind erfolgreich und der Übergang ist dokumentiert.

@@ -9,6 +9,7 @@ import {
 } from '../../models/app/navigation';
 import { IBenutzerProfilDokument } from '../../models/domain/benutzer';
 import { darfMitarbeiterBereichNutzen } from '../mitarbeiter/mitarbeiter-berechtigung';
+import { getErlaubteAppBereiche } from '../benutzer/fachmodule';
 
 function filterNavigationEintraege(
   eintraege: readonly TNavigationEintrag[],
@@ -41,7 +42,7 @@ function filterNavigationEintraege(
  */
 export function getSichtbareRollenNavigation(profil: IBenutzerProfilDokument): IRollenNavigation {
   const navigation = NAVIGATION_NACH_ROLLE[profil.userRole];
-  const erlaubteBereiche = new Set(profil.erlaubteBereiche);
+  const erlaubteBereiche = new Set(getErlaubteAppBereiche(profil.userRole, profil.erlaubteFachmodule));
   if (!darfMitarbeiterBereichNutzen(profil)) {
     erlaubteBereiche.delete('mitarbeiter');
   }

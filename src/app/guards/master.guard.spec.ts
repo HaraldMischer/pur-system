@@ -24,7 +24,7 @@ describe('masterGuard', () => {
       anzeigename: 'Test',
       aktiv: true,
       userRole: 'master',
-      erlaubteBereiche: ['system'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     };
     benutzerProfil = signal(profil);
@@ -54,7 +54,7 @@ describe('masterGuard', () => {
     benutzerProfil.set({
       ...profil,
       userRole: 'office',
-      erlaubteBereiche: ['dashboard', 'system'],
+      erlaubteFachmodule: [],
     });
     routerMock.createUrlTree.mockReturnValue(dashboardUrlTree);
 

@@ -34,7 +34,7 @@ describe('DienstplanPlanungsbereich', () => {
     anzeigename: 'Office',
     aktiv: true,
     userRole: 'office' as const,
-    erlaubteBereiche: ['dashboard', 'schichtplan'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'f-1': ['b-1'] } },
   });
 

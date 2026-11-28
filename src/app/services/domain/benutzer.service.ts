@@ -14,7 +14,7 @@ import {
   TUserRole,
 } from '../../commons/models/domain/benutzer';
 import { TFirestoreLesestrategie } from '../../commons/models/app/firestore-lesestrategie.types';
-import { buildErlaubteBereiche } from '../../commons/utils/benutzer/erlaubte-bereiche';
+import { FACHMODULE } from '../../commons/utils/benutzer/fachmodule';
 import { FirestoreDbService } from '../firebase/firestore-db.service';
 
 type TBenutzerProfilRohdaten = Omit<IBenutzerProfilDokument, 'zugriffe'> & {
@@ -143,7 +143,13 @@ export class BenutzerService {
       anzeigename: profil.anzeigename,
       aktiv: profil.aktiv,
       userRole: profil.userRole,
-      erlaubteBereiche: buildErlaubteBereiche(profil.userRole, profil.erlaubteBereiche),
+      ...(Array.isArray(profil.erlaubteFachmodule)
+        ? {
+            erlaubteFachmodule: FACHMODULE.filter((modul) =>
+              profil.erlaubteFachmodule?.includes(modul.value),
+            ).map((modul) => modul.value),
+          }
+        : {}),
       zugriffe: this.parseZugriffe(profil.zugriffe, profil.userRole),
       ...(firmaMitarbeiterId ? { firmaMitarbeiterId } : {}),
       erstelltAm: profil.erstelltAm,

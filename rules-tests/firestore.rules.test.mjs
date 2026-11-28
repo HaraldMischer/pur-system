@@ -134,7 +134,7 @@ async function seedProfile(userRole, overrides = {}) {
     await setDoc(doc(db, 'benutzerprofil/scoped'), {
       aktiv: true,
       userRole,
-      erlaubteBereiche: userRole === 'master' ? ['dashboard', 'system'] : ['dashboard'],
+      erlaubteFachmodule: [],
       zugriffe,
       ...overrides,
     });
@@ -388,7 +388,7 @@ test('shift-model paths require an allowed branch and an authorized role', async
 for (const role of ['master', 'office', 'filiale']) {
   test(`${role} initializes and reads valid branch settings`, async () => {
     const overrides =
-      role === 'master' ? { zugriffe: {} } : { erlaubteBereiche: ['dashboard', 'einstellungen'] };
+      role === 'master' ? { zugriffe: {} } : { erlaubteFachmodule: ['personalplanung'] };
     const db = await seedProfile(role, overrides);
     const batch = writeBatch(db);
     setInitialeFilialeinstellung(batch, db);
@@ -444,7 +444,7 @@ test('master updates seven open weekdays and removes the legacy timezone atomica
   await assertSucceeds(batch.commit());
 });
 
-test('branch settings require the settings area and the concrete branch assignment', async () => {
+test('branch settings require personal planning and the concrete branch assignment', async () => {
   const officeDb = await seedProfile('office');
   await assertFails(getDoc(doc(officeDb, filialeinstellungAllgemeinPath)));
   await assertFails(
@@ -452,7 +452,7 @@ test('branch settings require the settings area and the concrete branch assignme
   );
 
   const db = await seedProfile('office', {
-    erlaubteBereiche: ['dashboard', 'einstellungen'],
+    erlaubteFachmodule: ['personalplanung'],
   });
   await assertFails(
     setDoc(
@@ -462,7 +462,7 @@ test('branch settings require the settings area and the concrete branch assignme
   );
 
   const mitarbeiterDb = await seedProfile('mitarbeiter', {
-    erlaubteBereiche: ['dashboard', 'einstellungen'],
+    erlaubteFachmodule: ['personalplanung'],
     zugriffe: { 'u-1': { 'f-1': [] } },
     firmaMitarbeiterId: 'm-1',
   });
@@ -471,7 +471,7 @@ test('branch settings require the settings area and the concrete branch assignme
 
 test('branch settings use path permissions without validating individual fields', async () => {
   const db = await seedProfile('office', {
-    erlaubteBereiche: ['dashboard', 'einstellungen'],
+    erlaubteFachmodule: ['personalplanung'],
   });
   const einstellung = doc(db, `${filialePath}/einstellung/unbekannt`);
 
@@ -488,7 +488,7 @@ test('branch settings use path permissions without validating individual fields'
 
 test('special days allow CRUD only below opening-hours settings', async () => {
   const db = await seedProfile('filiale', {
-    erlaubteBereiche: ['dashboard', 'einstellungen'],
+    erlaubteFachmodule: ['personalplanung'],
   });
   const sondertag = doc(db, `${filialeinstellungSondertagPath}/inventur`);
 
@@ -861,7 +861,7 @@ for (const role of ['office']) {
 
 test('filiale reads all branch master documents of the assigned company only', async () => {
   const db = await seedProfile('filiale', {
-    erlaubteBereiche: ['dashboard', 'einstellungen'],
+    erlaubteFachmodule: ['personalplanung'],
   });
 
   await assertSucceeds(getDoc(doc(db, unternehmerPath)));

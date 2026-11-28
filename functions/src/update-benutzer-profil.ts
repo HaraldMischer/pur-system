@@ -1,25 +1,17 @@
 // pur-system/functions/src/update-benutzer-profil.ts
 
 import { HttpsError } from 'firebase-functions/v2/https';
+import { parseFachmodule, TFachmodul } from './fachmodule';
 
 const USER_ROLES = ['filiale', 'office', 'master', 'mitarbeiter'] as const;
-const APP_BEREICHE = [
-  'dashboard',
-  'schichtplan',
-  'mitarbeiter',
-  'einstellungen',
-  'system',
-] as const;
-const WAEHLBARE_APP_BEREICHE = ['schichtplan', 'mitarbeiter', 'einstellungen'] as const;
 
 type TUserRole = (typeof USER_ROLES)[number];
-type TAppBereich = (typeof APP_BEREICHE)[number];
 
 export interface IUpdateBenutzerProfilData {
   uid: string;
   anzeigename: string;
   aktiv: boolean;
-  erlaubteBereiche: TAppBereich[];
+  erlaubteFachmodule: TFachmodul[];
 }
 
 interface IUpdateBenutzerProfilRequest {
@@ -55,31 +47,17 @@ function parseData(value: unknown, userRole: TUserRole): IUpdateBenutzerProfilDa
 
   const anzeigename = typeof value['anzeigename'] === 'string' ? value['anzeigename'].trim() : '';
   const aktiv = value['aktiv'];
-  const erlaubteBereiche = value['erlaubteBereiche'];
+  const erlaubteFachmodule = value['erlaubteFachmodule'];
   if (!anzeigename || typeof aktiv !== 'boolean') {
     throw new HttpsError('invalid-argument', 'Die Profildaten sind unvollständig.');
   }
-  if (
-    !Array.isArray(erlaubteBereiche) ||
-    erlaubteBereiche.some(
-      (bereich) => typeof bereich !== 'string' || !APP_BEREICHE.includes(bereich as TAppBereich),
-    )
-  ) {
-    throw new HttpsError('invalid-argument', 'Die erlaubten Bereiche sind ungültig.');
-  }
-
-  const ausgewaehlteBereiche = new Set(erlaubteBereiche);
-  const normalisierteBereiche: TAppBereich[] = [
-    'dashboard',
-    ...WAEHLBARE_APP_BEREICHE.filter((bereich) => ausgewaehlteBereiche.has(bereich)),
-  ];
-  if (userRole === 'master') normalisierteBereiche.push('system');
+  const normalisierteFachmodule = parseFachmodule(erlaubteFachmodule, userRole);
 
   return {
     uid: parseUid(value['uid']),
     anzeigename,
     aktiv,
-    erlaubteBereiche: normalisierteBereiche,
+    erlaubteFachmodule: normalisierteFachmodule,
   };
 }
 

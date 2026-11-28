@@ -117,8 +117,8 @@ der TypeScript-Code.
 
 #### Einstellungen
 
-- `erlaubteBereiche` beeinflusst grundsätzlich keine Datenrechte. Filialeinstellungen bilden eine ausdrückliche Ausnahme:
-  Office- und Filialkonten benötigen zusätzlich den Bereich `einstellungen`; Masterkonten bleiben rollenbedingt berechtigt.
+- Fachmodulfreigaben beeinflussen grundsätzlich keine Datenrechte. Filialeinstellungen bilden eine ausdrückliche Ausnahme:
+  Office- und Filialkonten benötigen zusätzlich das Fachmodul `personalplanung`; Masterkonten bleiben rollenbedingt berechtigt.
 
 #### Schichtplan
 
@@ -144,40 +144,34 @@ der TypeScript-Code.
 - Legacy-Konten sind als ausdrückliche Ausnahme authentifizierte Konten ohne `benutzerprofil` und greifen ausschließlich auf
   `purCustomers` und `purUser` einschließlich ihrer Untercollections zu.
 
-## 2. App-Bereich-Matrix
+## 2. Fachmodule und App-Bereiche
 
-### Legende
+Die folgenden Regeln beschreiben das verbindliche Zielbild der laufenden Umstellung. Der aktuelle Umsetzungsstand steht im
+[Projektstand](../projekt-stand.md). Das Benutzerprofil speichert Fachmodule in `erlaubteFachmodule`; die erreichbaren
+App-Bereiche und Funktionen werden aus Fachmodulen und Auth-Rolle abgeleitet.
 
-Die App-Bereich-Matrix zeigt, welche Benutzerrolle einen App-Bereich grundsätzlich verwenden darf.
+### Fachmodulfreigabe
 
-| Wert            | Bedeutung                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| `verpflichtend` | Wird der Rolle bei der Benutzeranlage durch die Cloud Function automatisch zugewiesen.        |
-| `optional`      | Wird der Rolle im Client bei der Benutzeranlage und beim Bearbeiten als Checkbox angeboten.   |
-| `verboten`      | Darf der Rolle im Client weder bei der Benutzeranlage noch beim Bearbeiten zugewiesen werden. |
+Die sechs Fachmodule `personalplanung`, `zeiterfassung`, `filialkasse`, `technikerkasse`, `sozialkonzept` und `oasis` sind bei
+der Benutzeranlage und -bearbeitung auswählbar. Master erhalten alle sechs automatisch und können sie nicht abwählen.
+Noch nicht umgesetzte Fachmodule erzeugen keine leeren Navigationsgruppen; ihre konkreten Funktionen und Rollenrechte werden
+vor ihrer Umsetzung festgelegt.
 
-### Matrix
+Bestehende Profile ohne `erlaubteFachmodule` können in der Benutzerverwaltung mit leerer Auswahl geöffnet und durch Speichern
+ergänzt werden. Für Master werden alle sechs Module angezeigt. Das frühere Feld `erlaubteBereiche` wird im neuen Modell nicht
+mehr ausgewertet; Kompatibilität mit der veröffentlichten Anwendung ist nicht erforderlich.
 
-| `TUserRole` \ `TAppBereich` | `dashboard`     | `schichtplan` | `mitarbeiter` | `einstellungen` | `system`        |
-| --------------------------- | --------------- | ------------- | ------------- | --------------- | --------------- |
-| `master`                    | `verpflichtend` | `optional`    | `optional`    | `optional`      | `verpflichtend` |
-| `office`                    | `verpflichtend` | `optional`    | `optional`    | `optional`      | `verboten`      |
-| `filiale`                   | `verpflichtend` | `optional`    | `optional`    | `optional`      | `verboten`      |
-| `mitarbeiter`               | `verpflichtend` | `optional`    | `verboten`    | `verboten`      | `verboten`      |
+### Ableitung der Funktionen
 
-### Zusatzbedingungen
+| Rolle | Freigabe | Erreichbare Funktionen |
+| --- | --- | --- |
+| `master` | alle Fachmodule automatisch | alle für Master verfügbaren Funktionen einschließlich System |
+| `office` | `personalplanung` | Dienstplan, Mitarbeiter und Einstellungen |
+| `filiale` | `personalplanung` | Dienstplan, Mitarbeiter und Einstellungen gemäß den für Filiale verfügbaren Funktionen |
+| `mitarbeiter` | `personalplanung` | ausschließlich Dienstplanansicht; keine Planung, Mitarbeiterverwaltung oder Einstellungen |
 
-#### Übergreifende Regeln
-
-- Die Cloud Function ergänzt `verpflichtend` bei der Benutzeranlage; beim Bearbeiten erhält der Client diese Bereiche.
-- `optional` und `verboten` werden durch die rollenabhängigen Checkboxen im Client umgesetzt.
-- `erlaubteBereiche` steuert Navigation, Routenzugriff und sichtbare App-Funktionen.
-
-#### Mitarbeiter
-
-- `mitarbeiter` erfordert für `office` und `filiale` zusätzlich mindestens einen gültigen Firmen- und Filialzugriff.
-
-#### Einstellungen
-
-- Nur bei Filialeinstellungen prüfen die Rules für Office- und Filialkonten zusätzlich den Bereich `einstellungen`; für Master
-  genügt die Rolle.
+Dashboard und persönliche Kontofunktionen bleiben unabhängig von einer Fachmodulauswahl erreichbar. Benötigen mehrere
+freigegebene Fachmodule denselben Bereich, bleibt dieser erreichbar, solange mindestens eines dieser Module freigegeben ist.
+Für Mitarbeiterverwaltung benötigen Office und Filiale zusätzlich mindestens einen gültigen Firmen- und Filialzugriff.
+Die Sichtbarkeit einer Funktion ersetzt keine Datenberechtigung. Die Collection-Matrix und ihre Zusatzbedingungen gelten
+weiterhin; insbesondere benötigen Office und Filiale für Filialeinstellungen zusätzlich `personalplanung`.
