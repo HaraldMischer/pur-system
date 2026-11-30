@@ -17,8 +17,17 @@ describe('getErlaubteAppBereiche', () => {
     expect(getErlaubteAppBereiche('office', undefined)).toEqual(['dashboard']);
   });
 
-  it('gibt Master unabhängig vom Fachmodulfeld alle Bereiche frei', () => {
-    expect(getErlaubteAppBereiche('master', undefined)).toEqual([
+  it('gibt für Gerätedaten noch keine zusätzlichen App-Bereiche frei', () => {
+    expect(getErlaubteAppBereiche('office', ['geraetedaten'])).toEqual(['dashboard']);
+  });
+
+  it('lässt Dashboard und System für Master ohne Fachmodule erreichbar', () => {
+    expect(getErlaubteAppBereiche('master', undefined)).toEqual(['dashboard', 'system']);
+    expect(getErlaubteAppBereiche('master', [])).toEqual(['dashboard', 'system']);
+  });
+
+  it('gibt fachliche Bereiche für Master nur mit passender Auswahl frei', () => {
+    expect(getErlaubteAppBereiche('master', ['personalplanung'])).toEqual([
       'dashboard', 'schichtplan', 'mitarbeiter', 'einstellungen', 'system',
     ]);
   });

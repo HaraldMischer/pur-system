@@ -133,13 +133,22 @@ describe('handleCreateBenutzer', () => {
     expect(dependencies.createAuthBenutzer).not.toHaveBeenCalled();
   });
 
+  it('rejects the former technikerkasse module in new requests', async () => {
+    const dependencies = createDependencies();
+    await expect(handleCreateBenutzer({
+      auth: { uid: 'master-123' },
+      data: { ...data, erlaubteFachmodule: ['technikerkasse'] },
+    }, dependencies)).rejects.toMatchObject({ code: 'invalid-argument' });
+    expect(dependencies.createAuthBenutzer).not.toHaveBeenCalled();
+  });
+
   it('should normalize selected modules for non-master accounts', async () => {
     const dependencies = createDependencies();
 
     await handleCreateBenutzer(
       {
         auth: { uid: 'master-123' },
-        data: { ...data, erlaubteFachmodule: ['oasis', 'personalplanung', 'oasis'] },
+        data: { ...data, erlaubteFachmodule: ['oasis', 'geraetedaten', 'personalplanung', 'oasis'] },
       },
       dependencies,
     );
@@ -147,12 +156,12 @@ describe('handleCreateBenutzer', () => {
     expect(dependencies.setBenutzerProfilDokument).toHaveBeenCalledWith(
       'neu-123',
       expect.objectContaining({
-        erlaubteFachmodule: ['personalplanung', 'oasis'],
+        erlaubteFachmodule: ['personalplanung', 'geraetedaten', 'oasis'],
       }),
     );
   });
 
-  it('should assign all modules to master accounts', async () => {
+  it('allows master accounts without modules', async () => {
     const dependencies = createDependencies();
 
     await handleCreateBenutzer(
@@ -165,11 +174,11 @@ describe('handleCreateBenutzer', () => {
 
     expect(dependencies.setBenutzerProfilDokument).toHaveBeenCalledWith(
       'neu-123',
-      expect.objectContaining({ erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'] }),
+      expect.objectContaining({ erlaubteFachmodule: [] }),
     );
   });
 
-  it('should assign all modules to master even with a partial selection', async () => {
+  it('preserves a partial module selection for master accounts', async () => {
     const dependencies = createDependencies();
 
     await handleCreateBenutzer(
@@ -188,7 +197,7 @@ describe('handleCreateBenutzer', () => {
     expect(dependencies.setBenutzerProfilDokument).toHaveBeenCalledWith(
       'neu-123',
       expect.objectContaining({
-        erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
+        erlaubteFachmodule: ['personalplanung'],
       }),
     );
   });

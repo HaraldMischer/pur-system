@@ -14,7 +14,7 @@ import {
   IBenutzerProfilEintrag,
   TFachmodul,
 } from '../../../../../commons/models/domain/benutzer';
-import { getFachmodule, istFachmodulWaehlbar } from '../../../../../commons/utils/benutzer/fachmodule';
+import { getFachmodule } from '../../../../../commons/utils/benutzer/fachmodule';
 import { nichtLeerValidator } from '../../../../../commons/validators/nicht-leer.validator';
 import { AuthService } from '../../../../../services/firebase/auth.service';
 import { BenutzerVerwaltungStore } from '../../../../../stores/domain/benutzer-verwaltung.store';
@@ -80,7 +80,7 @@ export class BenutzerBearbeitenDialog {
       personalplanung: new FormControl(this.profil.erlaubteFachmodule?.includes('personalplanung') ?? false, { nonNullable: true }),
       zeiterfassung: new FormControl(this.profil.erlaubteFachmodule?.includes('zeiterfassung') ?? false, { nonNullable: true }),
       filialkasse: new FormControl(this.profil.erlaubteFachmodule?.includes('filialkasse') ?? false, { nonNullable: true }),
-      technikerkasse: new FormControl(this.profil.erlaubteFachmodule?.includes('technikerkasse') ?? false, { nonNullable: true }),
+      geraetedaten: new FormControl(this.profil.erlaubteFachmodule?.includes('geraetedaten') ?? false, { nonNullable: true }),
       sozialkonzept: new FormControl(this.profil.erlaubteFachmodule?.includes('sozialkonzept') ?? false, { nonNullable: true }),
       oasis: new FormControl(this.profil.erlaubteFachmodule?.includes('oasis') ?? false, { nonNullable: true }),
     }),
@@ -140,11 +140,6 @@ export class BenutzerBearbeitenDialog {
     }
 
     this.benutzerForm.enable({ emitEvent: false });
-    for (const modul of this.fachmodule) {
-      const control = this.benutzerForm.controls.erlaubteFachmodule.controls[modul.value];
-      if (this.profil.userRole === 'master') control.setValue(true, { emitEvent: false });
-      if (!istFachmodulWaehlbar(this.profil.userRole, modul.value)) control.disable({ emitEvent: false });
-    }
     if (this.istEigenesProfil) {
       this.benutzerForm.controls.aktiv.disable({ emitEvent: false });
     }
@@ -159,7 +154,7 @@ export class BenutzerBearbeitenDialog {
   private getAktualisierung(): IBenutzerProfilAktualisierung {
     const value = this.benutzerForm.getRawValue();
     const erlaubteFachmodule = this.fachmodule
-      .filter((modul) => this.profil.userRole === 'master' || value.erlaubteFachmodule[modul.value])
+      .filter((modul) => value.erlaubteFachmodule[modul.value])
       .map((modul) => modul.value);
 
     return {

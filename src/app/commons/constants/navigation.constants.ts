@@ -24,24 +24,16 @@ const DIENSTPLAN_ANSICHT_NAVIGATION: INavigationLink = {
 const SCHICHTPLAN_NAVIGATION: INavigationGruppe = {
   typ: 'gruppe',
   id: 'schichtplan',
-  label: 'Schichtplan',
-  icon: 'calendar_month',
+  label: 'Personal',
+  icon: 'groups',
   kinder: [
     DIENSTPLAN_ANSICHT_NAVIGATION,
     {
       typ: 'link',
       id: 'dienstplanplanung',
-      label: 'Bearbeiten',
+      label: 'Dienstplanung',
       icon: 'edit_calendar',
       route: '/schichtplan/planung',
-      bereich: 'schichtplan',
-    },
-    {
-      typ: 'link',
-      id: 'schichtmodelle',
-      label: 'Modelle',
-      icon: 'tune',
-      route: '/schichtplan/einstellungen',
       bereich: 'schichtplan',
     },
   ],
@@ -50,22 +42,22 @@ const SCHICHTPLAN_NAVIGATION: INavigationGruppe = {
 const SCHICHTPLAN_ANSICHT_NAVIGATION: INavigationGruppe = {
   typ: 'gruppe',
   id: 'schichtplan',
-  label: 'Schichtplan',
-  icon: 'calendar_month',
+  label: 'Personal',
+  icon: 'groups',
   kinder: [DIENSTPLAN_ANSICHT_NAVIGATION],
 };
 
 const MITARBEITER_NAVIGATION: INavigationGruppe = {
   typ: 'gruppe',
   id: 'mitarbeiter',
-  label: 'Mitarbeiter',
-  icon: 'groups',
+  label: 'Stammdaten',
+  icon: 'source',
   kinder: [
     {
       typ: 'link',
       id: 'mitarbeiterliste',
-      label: 'Mitarbeiterliste',
-      icon: 'badge',
+      label: 'Mitarbeiter',
+      icon: 'manage_accounts',
       route: '/mitarbeiter/liste',
       bereich: 'mitarbeiter',
     },
@@ -85,6 +77,21 @@ const EINSTELLUNGEN_NAVIGATION: INavigationGruppe = {
       icon: 'schedule',
       route: '/einstellungen/oeffnungszeiten',
       bereich: 'einstellungen',
+    },
+  ],
+};
+
+const EINSTELLUNGEN_PLANUNG_NAVIGATION: INavigationGruppe = {
+  ...EINSTELLUNGEN_NAVIGATION,
+  kinder: [
+    ...EINSTELLUNGEN_NAVIGATION.kinder,
+    {
+      typ: 'link',
+      id: 'schichtmodelle',
+      label: 'Schichtmodelle',
+      icon: 'tune',
+      route: '/schichtplan/einstellungen',
+      bereich: 'schichtplan',
     },
   ],
 };
@@ -145,7 +152,7 @@ export const NAVIGATION_NACH_ROLLE = {
       DASHBOARD_NAVIGATION,
       SCHICHTPLAN_NAVIGATION,
       MITARBEITER_NAVIGATION,
-      EINSTELLUNGEN_NAVIGATION,
+      EINSTELLUNGEN_PLANUNG_NAVIGATION,
       SYSTEM_NAVIGATION,
     ],
   },
@@ -155,7 +162,7 @@ export const NAVIGATION_NACH_ROLLE = {
       DASHBOARD_NAVIGATION,
       SCHICHTPLAN_NAVIGATION,
       MITARBEITER_NAVIGATION,
-      EINSTELLUNGEN_NAVIGATION,
+      EINSTELLUNGEN_PLANUNG_NAVIGATION,
     ],
   },
   filiale: {

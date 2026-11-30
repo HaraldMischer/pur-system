@@ -42,12 +42,13 @@ describe('hatMitarbeiterVerwaltungszugriff', () => {
     expect(hatMitarbeiterVerwaltungszugriff(createProfil('mitarbeiter'))).toBe(false);
   });
 
-  it('should allow the app area for master regardless of assigned modules', () => {
+  it('should require the module for the employee area while preserving master data access', () => {
     expect(
       darfMitarbeiterBereichNutzen(
         createProfil('master', { erlaubteFachmodule: [], zugriffe: {} }),
       ),
-    ).toBe(true);
+    ).toBe(false);
+    expect(hatMitarbeiterVerwaltungszugriff(createProfil('master', { erlaubteFachmodule: [], zugriffe: {} }))).toBe(true);
   });
 
   it('should keep data access independent from the assigned app area', () => {

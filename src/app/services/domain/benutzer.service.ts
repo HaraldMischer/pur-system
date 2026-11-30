@@ -17,8 +17,9 @@ import { TFirestoreLesestrategie } from '../../commons/models/app/firestore-lese
 import { FACHMODULE } from '../../commons/utils/benutzer/fachmodule';
 import { FirestoreDbService } from '../firebase/firestore-db.service';
 
-type TBenutzerProfilRohdaten = Omit<IBenutzerProfilDokument, 'zugriffe'> & {
+type TBenutzerProfilRohdaten = Omit<IBenutzerProfilDokument, 'zugriffe' | 'erlaubteFachmodule'> & {
   zugriffe?: unknown;
+  erlaubteFachmodule?: unknown;
 };
 
 @Injectable({
@@ -130,6 +131,7 @@ export class BenutzerService {
   }
 
   private mapBenutzerProfil(profil: TBenutzerProfilRohdaten): IBenutzerProfilDokument {
+    const fachmodule = Array.isArray(profil.erlaubteFachmodule) ? profil.erlaubteFachmodule : null;
     const firmaMitarbeiterId =
       profil.userRole === 'mitarbeiter' &&
       typeof profil.firmaMitarbeiterId === 'string' &&
@@ -143,10 +145,12 @@ export class BenutzerService {
       anzeigename: profil.anzeigename,
       aktiv: profil.aktiv,
       userRole: profil.userRole,
-      ...(Array.isArray(profil.erlaubteFachmodule)
+      ...(fachmodule
         ? {
             erlaubteFachmodule: FACHMODULE.filter((modul) =>
-              profil.erlaubteFachmodule?.includes(modul.value),
+              modul.value === 'geraetedaten'
+                ? fachmodule.includes('geraetedaten') || fachmodule.includes('technikerkasse')
+                : fachmodule.includes(modul.value),
             ).map((modul) => modul.value),
           }
         : {}),

@@ -8,7 +8,7 @@ export type TFachmodul =
   | 'personalplanung'
   | 'zeiterfassung'
   | 'filialkasse'
-  | 'technikerkasse'
+  | 'geraetedaten'
   | 'sozialkonzept'
   | 'oasis';
 

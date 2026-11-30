@@ -17,10 +17,13 @@ von technischen App-Bereichen der Navigation getrennt.
 2. **Zeiterfassung:** Mitarbeiter anmelden, tatsächliche Arbeitszeiten und Krankheitstage erfassen sowie Arbeitszeitkonten
    und Auswertungen unterstützen.
 3. **Filialkasse:** Aufsicht und Wechselkasse einer Spielhalle.
-4. **Technikerkasse:** Erfassung der an Geräten kassierten Beträge.
+4. **Gerätedaten:** Geldspielgeräte erfassen und verwalten, mit Geräten kommunizieren und laufende Gerätedaten sowie kassierte
+   Geldbeträge erfassen und auswerten. Die Technikerkasse ist ein Funktionsbereich dieses Fachmoduls.
 5. **Sozialkonzept:** digitale Erfassung und Dokumentation der Aufgaben aus dem Sozialkonzept.
 6. **OASIS-Spielersperre:** langfristige Unterstützung der Abläufe rund um Spielersperren. Datenschutz-, Rollen- und
    Prozessanforderungen werden vor der Umsetzung verbindlich festgelegt.
+
+Das Fachmodul Gerätedaten ist auswählbar; seine Funktionen sind noch nicht umgesetzt.
 
 Abwesenheiten wie Urlaub und Krankheit werden gemeinsam genutzt: Die Personalplanung berücksichtigt bekannte Abwesenheiten
 bei der Planung; die Zeiterfassung berücksichtigt tatsächliche Abwesenheiten für Arbeitszeitkonten und Auswertungen. Die
@@ -33,22 +36,24 @@ Die folgenden Ebenen werden fachlich und technisch getrennt verwendet:
 1. **Fachmodul:** oberste Produkt- und Berechtigungsebene, beispielsweise Personalplanung oder Zeiterfassung.
 2. **Funktionsbereich:** fachlich zusammengehörige Funktion innerhalb eines oder mehrerer Fachmodule, beispielsweise
    Schichtplanung, Mitarbeiterverwaltung oder Filialeinstellungen.
-3. **Navigationsgruppe:** sichtbare Gruppierung von Funktionen in der App-Shell, beispielsweise Zeiterfassung, Mitarbeiter
+3. **Navigationsgruppe:** sichtbare Gruppierung von Funktionen in der App-Shell, beispielsweise Personal, Stammdaten
    oder Einstellungen.
 4. **Menüeintrag beziehungsweise App-Funktion:** konkrete erreichbare Funktion, beispielsweise Schichtplan,
    Mitarbeiterliste oder Öffnungszeiten.
 
-Perspektivisch werden Fachmodule bei der Benutzeranlage rollenabhängig freigegeben. Aus den freigegebenen Fachmodulen und der
-Benutzerrolle ergeben sich die benötigten Funktionsbereiche, Navigationsgruppen und Menüeinträge. Master erhalten automatisch
-alle Fachmodule und Funktionen.
+Fachmodule werden bei der Benutzeranlage und -bearbeitung für jede Rolle einzeln freigegeben. Aus den freigegebenen Fachmodulen
+und der Benutzerrolle ergeben sich die benötigten Funktionsbereiche, Navigationsgruppen und Menüeinträge. Dashboard und System
+bleiben für aktive Master unabhängig von der Fachmodulauswahl erreichbar.
 
-Für Office- und Filialkonten schaltet das Fachmodul Personalplanung automatisch die Navigationsgruppen Dienstplan,
-Mitarbeiter und Einstellungen mit den benötigten Funktionen frei. Benötigen mehrere freigegebene Fachmodule dieselbe
+Für Office- und Filialkonten schaltet das Fachmodul Personalplanung die Navigationsgruppen Personal,
+Stammdaten und Einstellungen mit den benötigten Funktionen frei. Für Mitarbeiter unter Stammdaten ist zusätzlich eine
+passende Datenzuordnung erforderlich. Benötigen mehrere freigegebene Fachmodule dieselbe
 Navigationsgruppe, bleibt sie sichtbar, solange mindestens eines dieser Module freigegeben ist.
 
 Mitarbeiter erhalten mit Personalplanung ausschließlich die Dienstplanansicht. Filialkonten können den Dienstplan vorerst
-nicht bearbeiten; dafür ist später ein betrieblicher Sitzungszustand mit der Rolle `dienstplaner` vorgesehen. Alle sechs
-Fachmodule sind ohne Zusatz auswählbar; noch nicht umgesetzte Module erzeugen keine leeren Navigationsgruppen.
+nicht bearbeiten; dafür ist später ein betrieblicher Sitzungszustand mit der Rolle `dienstplaner` vorgesehen. Die bisher
+vorgesehenen sechs Fachmodulfreigaben sind ohne Zusatz auswählbar; noch nicht umgesetzte Module erzeugen keine leeren
+Navigationsgruppen.
 `erlaubteFachmodule` ersetzt die bisherige Profilauswahl `erlaubteBereiche`. Auch ein bestehendes Profil ohne Fachmodulfeld
 kann mit bewusst leerer Auswahl gespeichert werden.
 
@@ -214,14 +219,50 @@ Die App-Shell stellt Toolbar, Sidebar, Versionsinformation, Netzwerkstatus und g
 Ausweichrouten werden zentral aus Rolle und `erlaubteFachmodule` gebildet. Nicht navigierbare Gruppen und direkt routbare Pages
 bleiben technisch getrennt.
 
-Die folgenden technischen App-Bereiche strukturieren Navigation und Funktionsfreigaben. Sie entsprechen
-Funktionsbereichen oder Navigationsgruppen und sind nicht mit den fachlichen Modulen gleichzusetzen:
+Die folgenden Navigationsgruppen strukturieren die vorhandenen und geplanten Funktionen:
 
 1. **Dashboard:** rollenabhängiger Einstieg und späterer Überblick
-2. **Schichtplan:** veröffentlichte Ansicht, Planung und Schichtmodelle
-3. **Mitarbeiter:** Verwaltung fachlicher Mitarbeiter und späterer betrieblicher Mitarbeiter-Login
-4. **Einstellungen:** filialbezogene Konfiguration einschließlich Öffnungszeiten
+2. **Personal:** Dienstplan und Dienstplanung sowie perspektivisch die Zeiterfassung
+3. **Stammdaten:** Verwaltung fachlicher Mitarbeiter
+4. **Einstellungen:** filialbezogene Konfiguration einschließlich Öffnungszeiten und Schichtmodelle
 5. **System:** Struktur- und Benutzerverwaltung für Master
+
+Für die Sidebar ist folgende Struktur vorgesehen:
+
+```text
+Personal
+├── Dienstplan
+├── Dienstplanung
+└── Zeiterfassung
+    ├── Anmelden
+    └── Stundenzettel
+Stammdaten
+└── Mitarbeiter
+Einstellungen
+├── Öffnungszeiten
+└── Schichtmodelle
+```
+
+Die Fachmodule Personalplanung und Zeiterfassung sind unabhängig voneinander zuweisbar und bündeln ihre erreichbaren Seiten in
+der Navigationsgruppe Personal. Die Gruppe erscheint, sobald mindestens eine zugehörige Seite für die Rolle und Freigabe
+sichtbar ist. Master und Office erreichen mit Personalplanung Dienstplan, Dienstplanung und Schichtmodelle. Filialkonten und
+Mitarbeiter erhalten beim Dienstplan vorerst nur die Ansicht; für Mitarbeiter und Einstellungen gelten die bestehenden
+Rollenrechte. Die Gruppen Stammdaten und Einstellungen können auch von weiteren Fachmodulen benötigt werden. In der
+Mitarbeiter-App wird der Dienstplan derzeit direkt und ohne Navigationsgruppe angezeigt.
+
+Der Dienstplan zeigt den veröffentlichten Plan; die Dienstplanung umfasst dessen Erstellung, Bearbeitung und Veröffentlichung.
+Die Zeiterfassung und der betriebliche Mitarbeiterlogin sind noch nicht umgesetzt. Die Seiten „Anmelden“ und „Stundenzettel“
+werden im erkennbaren Kontext der Zeiterfassung angeboten. Der betriebliche Login ist von der Anmeldung des Filialkontos getrennt.
+
+Beim Öffnen des Filialterminals meldet sich der erste Firmenmitarbeiter betrieblich an und übernimmt in der Regel die Rolle
+`filialkasse`. Weitere Mitarbeiter melden sich für ihren Einsatz über „Anmelden“ an und wählen eine betriebliche Rolle; ihre
+Arbeitszeit wird dem jeweiligen Einsatz zugeordnet. Pro Filiale kann gleichzeitig nur ein Mitarbeiter mit der Rolle
+`filialkasse` angemeldet sein; andere betriebliche Rollen können mehrfach besetzt werden. Zeiterfassung benötigt ebenfalls die
+Gruppe Stammdaten mit Mitarbeiter; deren genauer Funktionsumfang und Rollenfreigaben sind noch festzulegen.
+
+Welche betrieblichen Rollen bei der Anmeldung wählbar sind und wie die Filialkasse übergeben wird, bleibt offen. Für die
+Auth-Rollen sind die geplanten Freigaben der Zeiterfassungsseiten in der [Navigationsmatrix](./matrizen/navigation.md)
+festgehalten.
 
 Routenguards bilden die verbindliche clientseitige Navigationskontrolle. Firestore Rules und geschützte Functions setzen die
 verbindlichen Datenrechte unabhängig von sichtbarer Navigation durch.

@@ -63,6 +63,17 @@ describe('bereichGuard', () => {
     expect(result).toBe(true);
   });
 
+  it('lässt das System für Master ohne Fachmodule erreichbar', () => {
+    benutzerProfil.set({
+      email: 'master@example.com', anzeigename: 'Master', aktiv: true, userRole: 'master',
+      erlaubteFachmodule: [], zugriffe: {},
+    });
+    const result = TestBed.runInInjectionContext(() =>
+      bereichGuard({ data: { bereich: 'system' } } as unknown as ActivatedRouteSnapshot, {} as never),
+    );
+    expect(result).toBe(true);
+  });
+
   it('should use the profile already loaded by the initialization', async () => {
     const result = await TestBed.runInInjectionContext(() =>
       bereichGuard(

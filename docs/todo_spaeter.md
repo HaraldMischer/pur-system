@@ -110,10 +110,10 @@ Neu hinzuzufügen:
 - [ ] Beginn, Dauer, Erneuerung und Ende einer betrieblichen Mitarbeitersitzung definieren.
 - [ ] Verhalten bei Mitarbeiterwechsel, Filialwechsel, Inaktivstatus und Verbindungsabbruch festlegen.
 - [ ] Betriebliche Mitarbeiterrollen und die daraus entstehenden Funktions- und Datenrechte getrennt von `TUserRole` definieren.
-- [ ] Verbindlich festlegen, welche Auth-Rollen den Navigationspunkt und die Route `/mitarbeiter/login` sehen und verwenden
-      dürfen.
-- [ ] Festlegen, welche zusätzlichen Voraussetzungen neben `erlaubteBereiche: ['mitarbeiter']` gelten, insbesondere ein gültiger
-      und erlaubter Filialkontext.
+- [ ] Die in der Navigationsmatrix vorgesehene Freigabe von Anmelden für Filialkonten bei der Umsetzung berücksichtigen und die
+      konkrete Route festlegen.
+- [ ] Festlegen, welche zusätzlichen Voraussetzungen neben dem Fachmodul Zeiterfassung gelten, insbesondere ein gültiger und
+      erlaubter Filialkontext.
 
 #### Schritt 2: Serverseitige Anmeldung und Zugriffsmodell umsetzen
 
@@ -126,8 +126,8 @@ Neu hinzuzufügen:
 
 #### Schritt 3: Mitarbeiter-Login-Seite und Sitzungszustand umsetzen
 
-- [ ] `/mitarbeiter/login` als geschützte Child-Route des komponentenlosen Mitarbeiterbereichs einrichten.
-- [ ] `Mitarbeiter-Login` gemäß der Rollenmatrix als zweiten untergeordneten Link der ausklappbaren Mitarbeitergruppe ergänzen.
+- [ ] Eine geschützte Route für die betriebliche Anmeldung entsprechend dem beschlossenen Routing einrichten.
+- [ ] `Anmelden` gemäß der Navigationsmatrix unter Personal im Kontext der Zeiterfassung anbieten.
 - [ ] Neben der Bereichsfreigabe einen eigenen Guard für Auth-Rolle, Filialkontext und weitere beschlossene Voraussetzungen
       einsetzen.
 - [ ] Die Anmeldung eindeutig an den aktuell erlaubten Filialkontext binden.

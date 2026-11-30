@@ -34,7 +34,7 @@ describe('rollen-navigation', () => {
     expect(navigation.eintraege.map((eintrag) => eintrag.id)).toEqual(['dashboard', 'schichtplan', 'mitarbeiter', 'einstellungen']);
   });
 
-  it('should preserve the configured nested renderer for master', () => {
+  it('keeps dashboard and system reachable for master without modules', () => {
     const navigation = getSichtbareRollenNavigation(
       createProfil('master', []),
     );
@@ -42,9 +42,6 @@ describe('rollen-navigation', () => {
     expect(navigation.darstellung).toBe('nested');
     expect(navigation.eintraege.map((eintrag) => eintrag.id)).toEqual([
       'dashboard',
-      'schichtplan',
-      'mitarbeiter',
-      'einstellungen',
       'system',
     ]);
   });
@@ -72,7 +69,7 @@ describe('rollen-navigation', () => {
 
   it('should show the assigned employee area for master without a data scope', () => {
     const navigation = getSichtbareRollenNavigation({
-      ...createProfil('master', []),
+      ...createProfil('master', ['personalplanung']),
       zugriffe: {},
     });
 

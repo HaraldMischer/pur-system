@@ -32,7 +32,7 @@ import {
   buildAnmeldename,
   normalizeNamensbestandteil,
 } from '../../../../commons/utils/auth/technische-anmeldeadresse';
-import { getFachmodule, istFachmodulWaehlbar } from '../../../../commons/utils/benutzer/fachmodule';
+import { getFachmodule } from '../../../../commons/utils/benutzer/fachmodule';
 import { nichtLeerValidator } from '../../../../commons/validators/nicht-leer.validator';
 import { BenutzerVerwaltungStore } from '../../../../stores/domain/benutzer-verwaltung.store';
 import { DatenzugriffSelector } from '../datenzugriff-selector/datenzugriff-selector';
@@ -102,7 +102,7 @@ export class BenutzerAnlage implements OnInit {
       personalplanung: new FormControl(false, { nonNullable: true }),
       zeiterfassung: new FormControl(false, { nonNullable: true }),
       filialkasse: new FormControl(false, { nonNullable: true }),
-      technikerkasse: new FormControl(false, { nonNullable: true }),
+      geraetedaten: new FormControl(false, { nonNullable: true }),
       sozialkonzept: new FormControl(false, { nonNullable: true }),
       oasis: new FormControl(false, { nonNullable: true }),
     }),
@@ -267,8 +267,7 @@ export class BenutzerAnlage implements OnInit {
 
     const formValue = this.benutzerForm.getRawValue();
     const erlaubteFachmodule = this.fachmodule
-      .filter((modul) => formValue.userRole === 'master' ||
-        (istFachmodulWaehlbar(formValue.userRole, modul.value) && formValue.erlaubteFachmodule[modul.value]))
+      .filter((modul) => formValue.erlaubteFachmodule[modul.value])
       .map((modul) => modul.value);
 
     return {
@@ -301,12 +300,6 @@ export class BenutzerAnlage implements OnInit {
     }
 
     this.benutzerForm.enable({ emitEvent: false });
-    const rolle = this.benutzerForm.controls.userRole.value;
-    for (const modul of this.fachmodule) {
-      const control = this.benutzerForm.controls.erlaubteFachmodule.controls[modul.value];
-      if (rolle === 'master') control.setValue(true, { emitEvent: false });
-      if (!istFachmodulWaehlbar(rolle, modul.value)) control.disable({ emitEvent: false });
-    }
     const mitarbeiterAuswahlVerfuegbar =
       this.verwaltungStore.mitarbeiterFirma() !== null &&
       this.verwaltungStore.mitarbeiterAuswahlIsLoaded() &&
@@ -332,7 +325,7 @@ export class BenutzerAnlage implements OnInit {
         personalplanung: false,
         zeiterfassung: false,
         filialkasse: false,
-        technikerkasse: false,
+        geraetedaten: false,
         sozialkonzept: false,
         oasis: false,
       },

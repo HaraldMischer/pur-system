@@ -65,7 +65,7 @@ describe('BenutzerBearbeitenDialog', () => {
         personalplanung: true,
         zeiterfassung: false,
         filialkasse: false,
-        technikerkasse: false,
+        geraetedaten: false,
         sozialkonzept: false,
         oasis: false,
       },
@@ -193,7 +193,7 @@ describe('BenutzerBearbeitenDialog', () => {
       personalplanung: false,
       zeiterfassung: false,
       filialkasse: false,
-      technikerkasse: false,
+      geraetedaten: false,
       sozialkonzept: false,
       oasis: false,
     });
@@ -205,17 +205,18 @@ describe('BenutzerBearbeitenDialog', () => {
     component.benutzerForm.controls.anzeigename.setValue('Mitarbeiter Neu');
     component.benutzerForm.controls.erlaubteFachmodule.patchValue({
       personalplanung: true,
+      geraetedaten: true,
     });
     await component.onSubmit();
 
     expect(updateBenutzerProfilMock).toHaveBeenCalledWith({
       anzeigename: 'Mitarbeiter Neu',
       aktiv: true,
-      erlaubteFachmodule: ['personalplanung'],
+      erlaubteFachmodule: ['personalplanung', 'geraetedaten'],
     });
   });
 
-  it('should add system administration automatically when saving a master profile', async () => {
+  it('saves only selected modules for a master profile', async () => {
     TestBed.overrideProvider(MAT_DIALOG_DATA, {
       useValue: {
         profil: {
@@ -232,20 +233,33 @@ describe('BenutzerBearbeitenDialog', () => {
     const component = fixture.componentInstance;
     const dialogTitel = fixture.nativeElement.querySelector('[mat-dialog-title]') as HTMLElement;
     component.benutzerForm.controls.anzeigename.setValue('Master Neu');
+    component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.setValue(true);
 
     expect(dialogTitel.textContent?.trim()).toBe('Master-Benutzer bearbeiten');
     expect(
       Array.from(
         (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('mat-checkbox'),
       ).map((checkbox) => checkbox.textContent?.trim()),
-    ).toEqual(['Aktiv', 'Personalplanung', 'Zeiterfassung', 'Filialkasse', 'Technikerkasse', 'Sozialkonzept', 'OASIS-Spielersperre']);
+    ).toEqual(['Aktiv', 'Personalplanung', 'Zeiterfassung', 'Filialkasse', 'Gerätedaten', 'Sozialkonzept', 'OASIS-Spielersperre']);
 
     await component.onSubmit();
 
     expect(updateBenutzerProfilMock).toHaveBeenCalledWith({
       anzeigename: 'Master Neu',
       aktiv: true,
-      erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
+      erlaubteFachmodule: ['personalplanung'],
+    });
+  });
+
+  it('ermöglicht das Abwählen aller Fachmodule im eigenen Masterprofil', async () => {
+    TestBed.overrideProvider(MAT_DIALOG_DATA, {
+      useValue: { profil: { ...profil, uid: 'master-1', userRole: 'master', zugriffe: {} } },
+    });
+    const component = TestBed.createComponent(BenutzerBearbeitenDialog).componentInstance;
+    component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.setValue(false);
+    await component.onSubmit();
+    expect(updateBenutzerProfilMock).toHaveBeenCalledWith({
+      anzeigename: 'Office Benutzer', aktiv: true, erlaubteFachmodule: [],
     });
   });
 });

@@ -152,25 +152,29 @@ App-Bereiche und Funktionen werden aus Fachmodulen und Auth-Rolle abgeleitet.
 
 ### Fachmodulfreigabe
 
-Die sechs Fachmodule `personalplanung`, `zeiterfassung`, `filialkasse`, `technikerkasse`, `sozialkonzept` und `oasis` sind bei
-der Benutzeranlage und -bearbeitung auswählbar. Master erhalten alle sechs automatisch und können sie nicht abwählen.
+Die sechs Fachmodule `personalplanung`, `zeiterfassung`, `filialkasse`, `geraetedaten`, `sozialkonzept` und `oasis` sind bei
+der Benutzeranlage und -bearbeitung für alle Rollen auswählbar; auch Master können Fachmodule abwählen.
 Noch nicht umgesetzte Fachmodule erzeugen keine leeren Navigationsgruppen; ihre konkreten Funktionen und Rollenrechte werden
 vor ihrer Umsetzung festgelegt.
 
 Bestehende Profile ohne `erlaubteFachmodule` können in der Benutzerverwaltung mit leerer Auswahl geöffnet und durch Speichern
-ergänzt werden. Für Master werden alle sechs Module angezeigt. Das frühere Feld `erlaubteBereiche` wird im neuen Modell nicht
-mehr ausgewertet; Kompatibilität mit der veröffentlichten Anwendung ist nicht erforderlich.
+ergänzt werden. Das frühere Feld `erlaubteBereiche` wird im neuen Modell nicht mehr ausgewertet; Kompatibilität mit der
+veröffentlichten Anwendung ist nicht erforderlich.
+
+Eine bestehende Freigabe `technikerkasse` wird beim Laden als `geraetedaten` behandelt und bei der nächsten Profiländerung
+unter diesem Schlüssel gespeichert. Eine automatische Änderung bestehender Firestore-Dokumente findet nicht statt.
 
 ### Ableitung der Funktionen
 
 | Rolle | Freigabe | Erreichbare Funktionen |
 | --- | --- | --- |
-| `master` | alle Fachmodule automatisch | alle für Master verfügbaren Funktionen einschließlich System |
+| `master` | `personalplanung` | Dienstplan, Mitarbeiter und Einstellungen; System unabhängig von Fachmodulen |
 | `office` | `personalplanung` | Dienstplan, Mitarbeiter und Einstellungen |
 | `filiale` | `personalplanung` | Dienstplan, Mitarbeiter und Einstellungen gemäß den für Filiale verfügbaren Funktionen |
 | `mitarbeiter` | `personalplanung` | ausschließlich Dienstplanansicht; keine Planung, Mitarbeiterverwaltung oder Einstellungen |
 
-Dashboard und persönliche Kontofunktionen bleiben unabhängig von einer Fachmodulauswahl erreichbar. Benötigen mehrere
+Dashboard und persönliche Kontofunktionen bleiben unabhängig von einer Fachmodulauswahl erreichbar. Der Systembereich bleibt
+aktiven Mastern ebenfalls unabhängig davon zugänglich. Benötigen mehrere
 freigegebene Fachmodule denselben Bereich, bleibt dieser erreichbar, solange mindestens eines dieser Module freigegeben ist.
 Für Mitarbeiterverwaltung benötigen Office und Filiale zusätzlich mindestens einen gültigen Firmen- und Filialzugriff.
 Die Sichtbarkeit einer Funktion ersetzt keine Datenberechtigung. Die Collection-Matrix und ihre Zusatzbedingungen gelten

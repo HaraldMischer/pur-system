@@ -40,7 +40,7 @@ function parseUid(value: unknown): string {
   return value.trim();
 }
 
-function parseData(value: unknown, userRole: TUserRole): IUpdateBenutzerProfilData {
+function parseData(value: unknown): IUpdateBenutzerProfilData {
   if (!isRecord(value)) {
     throw new HttpsError('invalid-argument', 'Die Profildaten fehlen.');
   }
@@ -51,7 +51,7 @@ function parseData(value: unknown, userRole: TUserRole): IUpdateBenutzerProfilDa
   if (!anzeigename || typeof aktiv !== 'boolean') {
     throw new HttpsError('invalid-argument', 'Die Profildaten sind unvollständig.');
   }
-  const normalisierteFachmodule = parseFachmodule(erlaubteFachmodule, userRole);
+  const normalisierteFachmodule = parseFachmodule(erlaubteFachmodule);
 
   return {
     uid: parseUid(value['uid']),
@@ -92,7 +92,7 @@ export async function handleUpdateBenutzerProfil(
     throw new HttpsError('failed-precondition', 'Das Benutzerprofil besitzt keine gültige Rolle.');
   }
 
-  const data = parseData(request.data, userRole as TUserRole);
+  const data = parseData(request.data);
   if (request.auth.uid === data.uid && !data.aktiv) {
     throw new HttpsError(
       'failed-precondition',

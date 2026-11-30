@@ -149,8 +149,8 @@ describe('AppSidenav', () => {
     const navigationText = compiled.textContent;
 
     expect(navigationText).toContain('Dashboard');
-    expect(navigationText).toContain('Schichtplan');
-    expect(navigationText).toContain('Mitarbeiter');
+    expect(navigationText).toContain('Personal');
+    expect(navigationText).toContain('Stammdaten');
     expect(navigationText).toContain('System');
   });
 
@@ -219,8 +219,8 @@ describe('AppSidenav', () => {
     const labels = getNavigationLabels(navigation.sichtbareEintraege());
 
     expect(labels).toContain('Dashboard');
-    expect(labels).not.toContain('Schichtplan');
-    expect(labels).not.toContain('Mitarbeiter');
+    expect(labels).not.toContain('Personal');
+    expect(labels).not.toContain('Stammdaten');
     expect(labels).not.toContain('System');
   });
 
@@ -238,7 +238,7 @@ describe('AppSidenav', () => {
     const labels = getNavigationLabels(navigation.sichtbareEintraege());
 
     expect(labels).toContain('Dashboard');
-    expect(labels).toContain('Mitarbeiter');
+    expect(labels).toContain('Stammdaten');
     expect(labels).not.toContain('System');
     expect(compiled.querySelector('app-kontext-selector')).not.toBeNull();
   });

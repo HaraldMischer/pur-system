@@ -21,10 +21,13 @@ Hauptquellen.
 
 - Die App-Shell besteht aus Toolbar, Sidebar und einem globalen Bannerbereich. Login und Initialisierungsfehler verwenden
   reduzierte beziehungsweise fachlich begrenzte Varianten.
-- Navigationen sind je Auth-Rolle zentral als `flat` oder `nested` konfiguriert. Im Feature-Branch werden sichtbare und
+- Navigationen sind je Auth-Rolle zentral als `flat` oder `nested` konfiguriert. Sichtbare und
   erreichbare Bereiche aus Rolle und `erlaubteFachmodule` abgeleitet; Datenrechte bleiben grundsätzlich davon getrennt.
-- Die Hauptbereiche Dashboard, Schichtplan, Mitarbeiter, Einstellungen und System sind als direkt routbare Pages oder
-  komponentenlose Elternrouten umgesetzt. Der Systembereich bleibt aktiven Mastern vorbehalten.
+- Die Navigation enthält Dashboard, Personal, Stammdaten, Einstellungen und System. Unter Stammdaten ist Mitarbeiter erreichbar.
+  Unter Personal stehen Dienstplan und
+  rollenabhängig Dienstplanung; Schichtmodelle stehen für Master und Office unter Einstellungen. Mitarbeiter erreichen den
+  Dienstplan weiterhin direkt. Die Seiten Anmelden und Stundenzettel sind geplant. Der Systembereich bleibt aktiven Mastern
+  vorbehalten.
 - Auth-, Bereichs- und Rollenguards steuern die clientseitige Navigation. Firestore Rules und geschützte Functions setzen die
   verbindlichen Datenrechte unabhängig davon durch.
 - Der globale Arbeitskontext aus Unternehmer, Firma und konkreten Filialen wird zentral gehalten. Abhängige Auswahlen werden
@@ -38,9 +41,13 @@ Hauptquellen.
 
 - Firebase Authentication stellt die Identität bereit; das Profil unter `benutzerprofil/{uid}` enthält Rolle, Aktivstatus,
   Fachmodulfreigaben und Datenzuordnung.
-- Im Feature-Branch erhält Master alle sechs Fachmodule; Office und Filiale erhalten mit Personalplanung Dienstplan,
-  Mitarbeiter und Einstellungen. Mitarbeiter erhalten damit ausschließlich die Dienstplanansicht. Bestehende Profile ohne
+- Die wählbaren Master-Fachmodule sind lokal angepasst und geprüft, aber noch nicht als veröffentlicht bestätigt. Dashboard und System bleiben
+  für Master unabhängig davon erreichbar. Office und Filiale erhalten mit Personalplanung Dienstplan, Mitarbeiter und
+  Einstellungen. Mitarbeiter erhalten damit ausschließlich die Dienstplanansicht. Bestehende Profile ohne
   Fachmodulfeld können auch mit leerer Auswahl gespeichert werden.
+- Die Zusammenfassung von Technikerkasse unter Gerätedaten ist lokal ergänzt. Bestehende Technikerkassenfreigaben werden beim
+  Laden Gerätedaten zugeordnet; die Gerätefunktionen sind noch nicht umgesetzt. Die angepassten Functions wurden am 30.11.2026
+  veröffentlicht; die App-Version mit der Zuordnung ist noch nicht veröffentlicht.
 - Das Login verwendet je Produktionsvariante das passende Rollensuffix. Der technische Anmeldename folgt dem vereinbarten
   Format und wird intern mit `@pur-system.invalid` als Firebase-Adresse verwendet.
 - Eine öffentliche Selbstregistrierung gibt es nicht. Ein aktiver Master legt Benutzer über eine geschützte Callable Function
@@ -233,8 +240,9 @@ Hauptquellen.
   13.11.2026 erfolgreich veröffentlicht.
 - Die Rules für den read-only Zugriff von Filialkonten auf alle obersten Filialstammdokumente der eigenen Firma wurden am
   15.11.2026 nach erfolgreichem Emulator-Test produktiv veröffentlicht. Untercollections fremder Filialen bleiben gesperrt.
-- Die Functions und Firestore Rules für die Fachmodulfreigaben wurden am 28.11.2026 in `pur-system` veröffentlicht. Die
-  zugehörige neue App-Version wurde noch nicht veröffentlicht.
+- Die Functions und Firestore Rules für die Fachmodulfreigaben wurden am 28.11.2026 in `pur-system` veröffentlicht. Ob die
+  seitdem lokal geänderte App-Version veröffentlicht wurde, ist nicht bestätigt. Die spätere Änderung zur Fachmodulauswahl für
+  Master erfordert die entsprechenden aktualisierten Functions und die App-Version.
 - Ein Git-Push führt kein Firebase-Deployment aus. Hosting, Rules und Functions werden getrennt und kontrolliert veröffentlicht.
 
 ## Bestätigter Prüfstand
@@ -242,6 +250,9 @@ Hauptquellen.
 Am 28.11.2026 wurden für die Fachmodulumstellung 990 Frontend-, 89 Functions- und 63 Rules-Tests sowie alle vier Builds vom
 Benutzer als erfolgreich gemeldet. Der Benutzer bestätigte die vereinbarte manuelle Rollenprüfung und nach der Änderung des
 Dialog-Templates einen erneuten erfolgreichen Master-Build.
+
+Für die spätere Änderung der Master-Fachmodule und den Umbau der Navigation zu Personal meldete der Benutzer erfolgreiche
+Tests und Builds. Für die anschließende Umbenennung zu Stammdaten und die Iconänderungen liegt noch keine Prüfbestätigung vor.
 
 Am 15.11.2026 wurden nach der firmenweiten Filialübersicht für Filialkonten folgende Prüfungen und Veröffentlichungen vom
 Benutzer bestätigt:

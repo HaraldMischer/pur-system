@@ -19,6 +19,17 @@ function createDependencies() {
 }
 
 describe('handleUpdateBenutzerProfil', () => {
+  it('speichert beim eigenen Masterprofil die ausgewählte Fachmodulliste', async () => {
+    const dependencies = createDependencies();
+    await handleUpdateBenutzerProfil({
+      auth: { uid: 'master-1' },
+      data: { uid: 'master-1', anzeigename: 'Master', aktiv: true, erlaubteFachmodule: ['geraetedaten'] },
+    }, dependencies);
+    expect(dependencies.updateBenutzerProfil).toHaveBeenCalledWith('master-1', {
+      anzeigename: 'Master', aktiv: true, erlaubteFachmodule: ['geraetedaten'],
+    });
+  });
+
   it('should reject invalid modules without updating the profile', async () => {
     const dependencies = createDependencies();
     await expect(handleUpdateBenutzerProfil({
@@ -38,7 +49,7 @@ describe('handleUpdateBenutzerProfil', () => {
           uid: 'office-1',
           anzeigename: ' Office Neu ',
           aktiv: true,
-          erlaubteFachmodule: ['oasis', 'personalplanung', 'oasis'],
+          erlaubteFachmodule: ['oasis', 'geraetedaten', 'personalplanung', 'oasis'],
         },
       },
       dependencies,
@@ -47,7 +58,7 @@ describe('handleUpdateBenutzerProfil', () => {
     expect(dependencies.updateBenutzerProfil).toHaveBeenCalledWith('office-1', {
       anzeigename: 'Office Neu',
       aktiv: true,
-      erlaubteFachmodule: ['personalplanung', 'oasis'],
+      erlaubteFachmodule: ['personalplanung', 'geraetedaten', 'oasis'],
     });
   });
 

@@ -50,7 +50,6 @@ describe('NAVIGATION_NACH_ROLLE', () => {
       expect(schichtplan.kinder.map((eintrag) => eintrag.id)).toEqual([
         'dienstplanansicht',
         'dienstplanplanung',
-        'schichtmodelle',
       ]);
     }
 
@@ -84,13 +83,19 @@ describe('NAVIGATION_NACH_ROLLE', () => {
       );
       expect(einstellungen?.typ).toBe('gruppe');
       if (einstellungen?.typ !== 'gruppe') continue;
-      expect(einstellungen.kinder).toEqual([
-        expect.objectContaining({
-          id: 'oeffnungszeiten',
-          route: '/einstellungen/oeffnungszeiten',
-          bereich: 'einstellungen',
-        }),
-      ]);
+      expect(einstellungen.kinder).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: 'oeffnungszeiten',
+            route: '/einstellungen/oeffnungszeiten',
+            bereich: 'einstellungen',
+          }),
+        ]),
+      );
+      const links = getNavigationLinks(einstellungen.kinder);
+      expect(links.some((link) => link.route === '/schichtplan/einstellungen')).toBe(
+        userRole !== 'filiale',
+      );
     }
     expect(getNavigationIds('mitarbeiter')).not.toContain('einstellungen');
   });

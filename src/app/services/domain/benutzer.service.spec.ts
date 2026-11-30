@@ -65,6 +65,22 @@ describe('BenutzerService', () => {
     expect(await service.getBenutzerProfil('neu')).toHaveProperty('erlaubteFachmodule', []);
   });
 
+  it.each([
+    ['technikerkasse', 'personalplanung'],
+    ['technikerkasse', 'geraetedaten', 'personalplanung'],
+  ])('ordnet bestehende Technikerkassenfreigaben beim Laden Gerätedaten zu: %j', async (...fachmodule) => {
+    const daten = {
+      email: 'test@example.com', anzeigename: 'Test', aktiv: true, userRole: 'office',
+      erlaubteFachmodule: fachmodule, zugriffe: {},
+    };
+    firestoreDbServiceMock.loadDocument.mockResolvedValue({ id: 'office', daten });
+    const service = TestBed.inject(BenutzerService);
+    await expect(service.getBenutzerProfil('office')).resolves.toMatchObject({
+      erlaubteFachmodule: ['personalplanung', 'geraetedaten'],
+    });
+    expect(daten.erlaubteFachmodule).toContain('technikerkasse');
+  });
+
   it('should normalize legacy array access without granting data access', async () => {
     firestoreDbServiceMock.loadDocument.mockResolvedValue({
       id: 'alt',

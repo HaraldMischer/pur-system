@@ -176,7 +176,7 @@ function parseCreateBenutzerData(value: unknown): IParsedCreateBenutzerData {
   const anmeldename = buildAnmeldename(namensbestandteil, userRole);
   const email = buildTechnischeAnmeldeadresse(anmeldename);
 
-  const normalisierteFachmodule = parseFachmodule(erlaubteFachmodule, userRole);
+  const normalisierteFachmodule = parseFachmodule(erlaubteFachmodule);
 
   if (!passwort || passwort.length < 8) {
     throw new HttpsError(

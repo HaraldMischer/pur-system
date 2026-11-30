@@ -114,7 +114,7 @@ describe('BenutzerAnlage', () => {
 
     expect(component.benutzerForm.contains('userRole')).toBe(true);
     expect(Object.keys(component.benutzerForm.controls.erlaubteFachmodule.controls)).toEqual([
-      'personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis',
+      'personalplanung', 'zeiterfassung', 'filialkasse', 'geraetedaten', 'sozialkonzept', 'oasis',
     ]);
   });
 
@@ -131,7 +131,7 @@ describe('BenutzerAnlage', () => {
       namensbestandteil: 'test.benutzer',
       anzeigename: 'Test Benutzer',
       userRole: 'master',
-      erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
+      erlaubteFachmodule: [],
       zugriffe: {},
       passwort: 'SicheresPasswort123!',
     });
@@ -185,6 +185,7 @@ describe('BenutzerAnlage', () => {
       passwort: 'SicheresPasswort123!',
       erlaubteFachmodule: {
         personalplanung: true,
+        geraetedaten: true,
       },
     });
     await render();
@@ -217,7 +218,7 @@ describe('BenutzerAnlage', () => {
       namensbestandteil: 'test.mitarbeiter',
       anzeigename: 'Test Mitarbeiter',
       userRole: 'mitarbeiter',
-      erlaubteFachmodule: ['personalplanung'],
+      erlaubteFachmodule: ['personalplanung', 'geraetedaten'],
       zugriffe: { u: { f: [] } },
       firmaMitarbeiterId: 'm-1',
       passwort: 'SicheresPasswort123!',
@@ -271,7 +272,7 @@ describe('BenutzerAnlage', () => {
     );
   });
 
-  it('should derive mandatory areas without exposing them as form controls', () => {
+  it('allows selecting individual modules for a master', () => {
     const fixture = TestBed.createComponent(BenutzerAnlage);
     const component = fixture.componentInstance;
     component.benutzerForm.patchValue({
@@ -281,12 +282,16 @@ describe('BenutzerAnlage', () => {
     });
     fixture.detectChanges();
 
-    expect(component.getBenutzerAnlage()?.erlaubteFachmodule).toEqual(['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis']);
+    expect(component.getBenutzerAnlage()?.erlaubteFachmodule).toEqual([]);
+    component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.setValue(true);
+    expect(component.getBenutzerAnlage()?.erlaubteFachmodule).toEqual(['personalplanung']);
+    component.benutzerForm.controls.erlaubteFachmodule.controls.personalplanung.setValue(false);
+    expect(component.getBenutzerAnlage()?.erlaubteFachmodule).toEqual([]);
     expect(
       Array.from(
         (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('mat-checkbox'),
       ).map((checkbox) => checkbox.textContent?.trim()),
-    ).toEqual(['Personalplanung', 'Zeiterfassung', 'Filialkasse', 'Technikerkasse', 'Sozialkonzept', 'OASIS-Spielersperre']);
+    ).toEqual(['Personalplanung', 'Zeiterfassung', 'Filialkasse', 'Gerätedaten', 'Sozialkonzept', 'OASIS-Spielersperre']);
   });
 
   it.each(['', 'short'])(
@@ -337,7 +342,7 @@ describe('BenutzerAnlage', () => {
       anzeigename: 'Test',
       userRole: 'master',
       passwort: 'SicheresPasswort123!',
-      erlaubteFachmodule: ['personalplanung', 'zeiterfassung', 'filialkasse', 'technikerkasse', 'sozialkonzept', 'oasis'],
+      erlaubteFachmodule: [],
       zugriffe: {},
     });
     expect(component.benutzerForm.controls.passwort.value).toBe('');
